@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0d12" />
+<title>SheetCast — CSV to Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0d12;
+    --bg-1: #10141c;
+    --bg-2: #161b25;
+    --bg-3: #1d2330;
+    --line: #232a39;
+    --line-2: #2c3447;
+    --text: #e7eaf0;
+    --text-2: #aab1c2;
+    --text-3: #6b7384;
+    --accent: #e2b65a;
+    --accent-soft: rgba(226,182,90,0.14);
+    --blue: #5aa3f0;
+    --orange: #f0934d;
+    --green: #4ade80;
+    --red: #f06b6b;
+    --purple: #b07ef0;
+    --pink: #f06bb5;
+    --teal: #4adece;
+    --shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 12px 30px -20px rgba(0,0,0,0.6);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; }
+  button { font-family: inherit; }
+  input, textarea, select { font-family: inherit; color: inherit; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .serif { font-family: 'Fraunces', serif; font-style: italic; }
+  .accent { color: var(--accent); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 38px; padding: 0 14px; border-radius: 10px;
+    background: var(--bg-2); color: var(--text); border: 1px solid var(--line);
+    cursor: pointer; font-weight: 500; font-size: 14px; transition: all .15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-3); border-color: var(--line-2); }
+  .btn.primary { background: var(--accent); color: #1a1408; border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { background: #ecc474; }
+  .btn.ghost { background: transparent; }
+  .btn.icon { width: 38px; padding: 0; }
+  .btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Card */
+  .card {
+    background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .section-label {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 18px; font-weight: 700; letter-spacing: -0.01em;
+    margin: 28px 0 14px 0;
+  }
+  .section-label::before {
+    content: ''; width: 3px; height: 16px; background: var(--accent); border-radius: 2px;
+  }
+
+  /* Inputs */
+  .input, .select {
+    height: 36px; background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 0 10px; color: var(--text); font-size: 13.5px;
+    width: 100%; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--accent); }
+  .label { font-size: 11.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; display: block; }
+
+  /* Toggle switch */
+  .switch { position: relative; width: 34px; height: 20px; cursor: pointer; flex: none; }
+  .switch input { display: none; }
+  .switch .track { position: absolute; inset: 0; background: var(--bg-3); border: 1px solid var(--line-2); border-radius: 999px; transition: all .2s; }
+  .switch .thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: var(--text-2); border-radius: 50%; transition: all .2s; }
+  .switch input:checked ~ .track { background: var(--accent); border-color: var(--accent); }
+  .switch input:checked ~ .thumb { left: 16px; background: #1a1408; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+  /* App shell */
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(14px);
+    background: rgba(10,13,18,0.78);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { max-width: 1480px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; letter-spacing: -0.01em; }
+  .brand .dot { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), #f0934d); display: grid; place-items: center; color: #1a1408; font-weight: 800; font-size: 12px; }
+
+  /* Content */
+  .container { max-width: 1480px; margin: 0 auto; padding: 24px 20px 80px; width: 100%; }
+
+  /* Dashboard header */
+  .dash-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+  .dash-header > .dash-header-left { flex: 1; min-width: 0; }
+  .dash-header > .dash-header-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .dash-title { font-size: clamp(22px, 3.6vw, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+  .dash-subtitle { color: var(--text-2); font-size: 14px; margin-top: 6px; }
+  .updated-chip { display: inline-flex; padding: 8px 14px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; color: var(--text-2); white-space: nowrap; }
+  @media (max-width: 640px) {
+    .dash-header { flex-direction: column; gap: 14px; }
+    .dash-header > .dash-header-right { align-items: flex-start; width: 100%; }
+  }
+
+  /* KPI grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .kpi { padding: 16px 18px; min-height: 130px; display: flex; flex-direction: column; justify-content: space-between; }
+  .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--text-3); letter-spacing: 0.08em; text-transform: uppercase; }
+  .kpi-value { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-size: clamp(26px, 3.2vw, 34px); font-weight: 600; line-height: 1; letter-spacing: -0.02em; margin: 12px 0 8px; word-break: break-word; }
+  .kpi-foot { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .kpi-prior { color: var(--text-3); font-size: 11.5px; }
+  /* delta chip */
+  .delta { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+  .delta.up { background: rgba(74,222,128,0.14); color: #4ade80; }
+  .delta.down { background: rgba(240,107,107,0.16); color: #f06b6b; }
+  .delta.flat { background: var(--bg-3); color: var(--text-3); }
+  .delta svg { width: 10px; height: 10px; }
+
+  /* Dataset pills bar */
+  .dataset-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .dataset-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); font-size: 12.5px; cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .dataset-pill:hover { border-color: var(--line-2); }
+  .dataset-pill.primary { background: var(--accent-soft); border-color: rgba(226,182,90,0.5); color: var(--accent); }
+  .dataset-pill.compare { background: rgba(176,126,240,0.12); border-color: rgba(176,126,240,0.45); color: #b07ef0; }
+  .dataset-pill .badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.08); text-transform: uppercase; letter-spacing: 0.06em; }
+  .dataset-pill .close { display: inline-flex; padding: 2px; border-radius: 4px; opacity: 0.5; cursor: pointer; }
+  .dataset-pill .close:hover { opacity: 1; background: rgba(255,255,255,0.08); }
+  .dataset-bar .vs { font-size: 11px; color: var(--text-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* Chart grid */
+  .chart-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 880px) { .chart-grid { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr 1fr; } .kpi { min-height: 110px; padding: 14px; } .kpi-value { font-size: 26px; } }
+  .chart-card { padding: 18px; display: flex; flex-direction: column; gap: 14px; min-height: 320px; max-height: 420px; }
+  .chart-card.wide { grid-column: 1 / -1; max-height: 480px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .chart-title { font-size: 15px; font-weight: 700; letter-spacing: -0.005em; }
+  .chart-note { font-size: 12px; color: var(--text-3); white-space: nowrap; flex: none; }
+  .chart-head > div:first-child { flex: 1; min-width: 0; }
+  .chart-head > div:first-child .chart-note { white-space: normal; margin-top: 4px; }
+  .chart-body { position: relative; flex: 1; min-height: 0; }
+  .chart-body canvas { width: 100% !important; height: 100% !important; }
+
+  /* Drop zone */
+  .upload-wrap { max-width: 760px; margin: 60px auto 0; padding: 0 20px; text-align: center; }
+  .upload-hero { font-size: clamp(28px, 5vw, 44px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 12px 0; }
+  .upload-sub { color: var(--text-2); font-size: 15px; max-width: 520px; margin: 0 auto 28px; line-height: 1.5; }
+  .dropzone {
+    border: 2px dashed var(--line-2); border-radius: 18px;
+    padding: 50px 24px; background: var(--bg-1);
+    transition: all .15s ease; cursor: pointer; position: relative;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(226,182,90,0.04); }
+  .dropzone-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 14px; background: var(--bg-3); display: grid; place-items: center; border: 1px solid var(--line-2); }
+  .dropzone-title { font-size: 18px; font-weight: 700; }
+  .dropzone-sub { color: var(--text-2); font-size: 13.5px; margin-top: 6px; }
+  .sample-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: var(--text-2); font-size: 13px; background: none; border: none; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+  .sample-link:hover { color: var(--accent); }
+
+  /* Settings panel */
+  .panel-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .panel-backdrop.open { opacity: 1; pointer-events: auto; }
+  .panel {
+    position: fixed; top: 0; right: 0; height: 100vh; width: min(420px, 100%);
+    background: var(--bg-1); border-left: 1px solid var(--line); z-index: 100;
+    transform: translateX(100%); transition: transform .25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; flex-direction: column;
+  }
+  .panel.open { transform: translateX(0); }
+  .panel-head { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .panel-body { flex: 1; overflow-y: auto; padding: 18px 20px 80px; }
+  .panel-section { margin-bottom: 24px; }
+  .panel-section-title { font-size: 12.5px; font-weight: 700; color: var(--text-3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+
+  /* List item in panel */
+  .item-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+  .item-row .grab { color: var(--text-3); cursor: grab; flex: none; }
+  .item-row .name { flex: 1; font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-row .name small { display: block; color: var(--text-3); font-size: 11px; font-weight: 400; margin-top: 2px; }
+  .item-row .meta { font-size: 11px; color: var(--text-3); }
+
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--text-2); }
+  .chip.accent { background: var(--accent-soft); border-color: rgba(226,182,90,0.35); color: var(--accent); }
+
+  /* Theme picker */
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatch { width: 30px; height: 30px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: transform .1s; position: relative; }
+  .swatch:hover { transform: scale(1.06); }
+  .swatch.selected { border-color: var(--text); }
+
+  /* Editable inline */
+  .editable {
+    background: transparent; border: none; outline: none; color: inherit;
+    font: inherit; padding: 2px 4px; border-radius: 4px; margin: -2px -4px; width: 100%;
+  }
+  .editable:hover { background: var(--bg-2); }
+  .editable:focus { background: var(--bg-2); outline: 1px solid var(--accent); }
+
+  /* Metric Picker */
+  .metric-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid transparent; transition: background .12s ease;
+  }
+  .metric-row:hover { background: var(--bg-2); }
+  .metric-row.on { background: var(--bg-2); border-color: var(--line); }
+  .metric-check {
+    width: 18px; height: 18px; border-radius: 5px; flex: none;
+    background: var(--bg-3); border: 1.5px solid var(--line-2);
+    display: grid; place-items: center; color: #1a1408; transition: all .12s;
+  }
+  .metric-row.on .metric-check { background: var(--accent); border-color: var(--accent); }
+  .metric-row:hover .metric-check { border-color: var(--accent); }
+  .agg-toggle { display: inline-flex; background: var(--bg-3); border-radius: 6px; padding: 2px; gap: 0; flex: none; }
+  .agg-pill {
+    border: none; background: transparent; color: var(--text-3);
+    font-size: 10.5px; font-weight: 600; padding: 3px 7px; border-radius: 4px;
+    cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .agg-pill:hover { color: var(--text-2); }
+  .agg-pill.on { background: var(--bg-1); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,0.04); }
+
+  /* Empty + footer */
+  .footer-tip { margin-top: 36px; text-align: center; font-size: 12px; color: var(--text-3); }
+
+  /* Tag for chart legend */
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+
+  /* ===== Mobile ===== */
+  @media (max-width: 640px) {
+    .topbar-inner { padding: 10px 14px; }
+    .brand span:nth-of-type(2) { display: none; }
+    .container { padding: 16px 14px 60px; }
+    .panel { width: 100%; border-left: none; border-top: 1px solid var(--line); }
+    .dataset-bar { padding: 10px 12px; gap: 6px; }
+    .dataset-pill { padding: 5px 10px; font-size: 11.5px; }
+    .dataset-bar .btn.sm { width: 100%; margin-left: 0 !important; margin-top: 4px; }
+    .chart-card { min-height: 280px; max-height: 360px; padding: 14px; }
+    .chart-card.wide { max-height: 400px; }
+    .chart-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .section-label { font-size: 16px; margin-top: 22px; }
+    .kpi-foot { font-size: 11px; }
+    .kpi-value { font-size: 24px !important; }
+  }
+  @media (max-width: 380px) {
+    .kpi-grid { grid-template-columns: 1fr !important; }
+  }
+
+  /* Print-only report header (hidden on screen) */
+  .print-header { display: none; }
+
+  /* ===== Print / PDF Export ===== */
+  @page { size: A4 landscape; margin: 12mm; }
+  @media print {
+    :root {
+      --bg: #ffffff; --bg-1: #ffffff; --bg-2: #fafafa; --bg-3: #f3f4f6;
+      --line: #e5e7eb; --line-2: #d1d5db;
+      --text: #111827; --text-2: #4b5563; --text-3: #6b7280;
+      --shadow: none;
+    }
+    html, body { background: #ffffff !important; color: #111827 !important; }
+    body * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+
+    /* Hide chrome */
+    .topbar, .panel, .panel-backdrop, .dash-header-right, .footer-tip,
+    .dataset-pill .close, .sample-link,
+    .upload-wrap { display: none !important; }
+    .dataset-bar .btn { display: none !important; }
+
+    .container { max-width: 100% !important; padding: 0 !important; }
+    .app { padding: 0 !important; }
+
+    /* Print report header */
+    .print-header {
+      display: block !important;
+      padding: 16px 0 18px;
+      border-bottom: 2px solid #111827;
+      margin-bottom: 18px;
+    }
+    .print-header .ph-row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+    .print-header .ph-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #111827; margin: 0; }
+    .print-header .ph-sub { color: #4b5563; font-size: 12.5px; margin-top: 4px; }
+    .print-header .ph-meta { font-size: 11px; color: #6b7280; text-align: right; white-space: nowrap; min-width: 200px; }
+    .print-header .ph-meta b { display: block; font-size: 13px; color: #111827; font-weight: 700; white-space: nowrap; }
+    .print-header .ph-brand { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6b7280; margin-top: 6px; justify-content: flex-end; }
+    .print-header .ph-brand .dot { width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(135deg, var(--accent), #f0934d); }
+
+    /* Hide on-screen dashboard editable inputs — show as plain text */
+    .dash-header { display: none !important; }
+
+    /* Dataset bar: simplify */
+    .dataset-bar { border: 1px solid #e5e7eb; background: #fafafa; box-shadow: none; padding: 8px 12px; margin-bottom: 14px; page-break-inside: avoid; }
+    .dataset-pill { border: 1px solid #d1d5db !important; background: #ffffff !important; }
+    .dataset-pill.primary { background: #fff7e6 !important; border-color: #e2b65a !important; color: #92400e !important; }
+    .dataset-pill.compare { background: #f5edff !important; border-color: #b07ef0 !important; color: #6d28d9 !important; }
+
+    /* Cards: light style */
+    .card { background: #ffffff !important; border: 1px solid #e5e7eb !important; box-shadow: none !important; }
+    .kpi { page-break-inside: avoid; }
+    .kpi-label { color: #6b7280 !important; }
+    .kpi-foot { color: #6b7280 !important; }
+
+    /* Grid: 4 KPIs per row, fits A4 landscape */
+    .kpi-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; }
+    .kpi { min-height: 110px !important; padding: 14px !important; }
+    .kpi-value { font-size: 26px !important; }
+
+    /* Charts: 2 per row */
+    .chart-grid { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+    .chart-card { min-height: 280px !important; max-height: 320px !important; page-break-inside: avoid; padding: 14px !important; }
+    .chart-card.wide { grid-column: 1 / -1 !important; max-height: 340px !important; }
+    .chart-title { color: #111827 !important; }
+    .chart-note { color: #6b7280 !important; }
+
+    /* Section labels */
+    .section-label { color: #111827 !important; font-size: 15px !important; margin: 22px 0 10px !important; page-break-after: avoid; }
+    .section-label::before { background: var(--accent) !important; }
+
+    /* Delta chips: keep colors */
+    .delta.up { background: #dcfce7 !important; color: #15803d !important; }
+    .delta.down { background: #fee2e2 !important; color: #b91c1c !important; }
+    .delta.flat { background: #f3f4f6 !important; color: #6b7280 !important; }
+
+    /* Hide source data table to keep PDF compact (one full screen of charts) */
+    .container > .section-label:last-of-type,
+    .container > .section-label:last-of-type + .card { display: none !important; }
+
+    /* Page break controls */
+    .kpi-grid { page-break-inside: avoid; page-break-after: auto; }
+    .chart-grid { page-break-before: auto; }
+
+    /* Print footer */
+    .print-footer {
+      display: block !important;
+      margin-top: 14px; padding-top: 8px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 10px; color: #9ca3af;
+      display: flex !important; justify-content: space-between;
+    }
+  }
+  .print-footer { display: none; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- ============== utils.js ============== -->
+<script>
+const SC = {
+  PALETTE: ['#5aa3f0','#f0934d','#4ade80','#e2b65a','#b07ef0','#4adece','#f06bb5','#f06b6b'],
+  COMP_PALETTE: ['#5aa3f0','#b07ef0'],
+
+  uid() { return Math.random().toString(36).slice(2, 9); },
+
+  parseCSV(text) {
+    const r = Papa.parse(text, { header: true, skipEmptyLines: 'greedy', dynamicTyping: false });
+    const headers = r.meta.fields || [];
+    const rows = r.data;
+    return { headers, rows };
+  },
+
+  detectColumnType(values) {
+    let nums = 0, dates = 0, nonEmpty = 0, uniq = new Set();
+    for (const v of values) {
+      if (v === null || v === undefined || v === '') continue;
+      nonEmpty++;
+      uniq.add(v);
+      const n = this.toNumber(v);
+      if (!isNaN(n)) nums++;
+      else if (this.isDate(v)) dates++;
+    }
+    if (nonEmpty === 0) return { type: 'empty', uniqueCount: 0 };
+    const ratio = nums / nonEmpty;
+    const dateRatio = dates / nonEmpty;
+    if (dateRatio > 0.7) return { type: 'date', uniqueCount: uniq.size };
+    if (ratio > 0.8) return { type: 'number', uniqueCount: uniq.size };
+    return { type: 'string', uniqueCount: uniq.size };
+  },
+
+  toNumber(v) {
+    if (typeof v === 'number') return v;
+    if (typeof v !== 'string') return NaN;
+    const s = v.replace(/[,\s฿$€£%]/g, '').trim();
+    if (!s) return NaN;
+    if (!/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s)) return NaN;
+    return parseFloat(s);
+  },
+
+  isDate(v) {
+    if (typeof v !== 'string') return false;
+    if (!/\d{4}|\d{1,2}[\/\-]\d{1,2}/.test(v)) return false;
+    const d = new Date(v);
+    return !isNaN(d.getTime());
+  },
+
+  analyze({ headers, rows }) {
+    const columns = headers.map((h, i) => {
+      const values = rows.map(r => r[h]);
+      const info = this.detectColumnType(values);
+      const col = { key: h, label: h, index: i, ...info };
+      if (info.type === 'number') {
+        let sum = 0, cnt = 0, max = -Infinity, min = Infinity;
+        for (const v of values) {
+          const n = this.toNumber(v);
+          if (!isNaN(n)) { sum += n; cnt++; if (n > max) max = n; if (n < min) min = n; }
+        }
+        col.sum = sum; col.count = cnt; col.avg = cnt ? sum / cnt : 0; col.max = cnt ? max : 0; col.min = cnt ? min : 0;
+      }
+      if (info.type === 'string') {
+        const counts = new Map();
+        for (const v of values) {
+          if (v === null || v === undefined || v === '') continue;
+          counts.set(v, (counts.get(v) || 0) + 1);
+        }
+        col.topValues = [...counts.entries()].sort((a,b) => b[1]-a[1]).slice(0, 20);
+      }
+      return col;
+    });
+    return { headers, rows, columns };
+  },
+
+  detectFormat(colKey) {
+    if (!colKey || colKey === '__count__') return 'int';
+    if (/spent|cost|revenue|amount|price|thb|usd|baht|฿|\$/i.test(colKey)) return 'currency';
+    if (/rate|ratio|cpc|cpm|ctr|%/i.test(colKey)) return 'percent';
+    return 'int';
+  },
+
+  suggestDerived(columns) {
+    const find = (re) => columns.find(c => c.type === 'number' && re.test(c.key));
+    const findExclude = (re, exclude) => columns.find(c => c.type === 'number' && re.test(c.key) && !exclude.test(c.key));
+    const spend = findExclude(/amount.*spent|^spent$|^spend$|ad.*spend/i, /per/i)
+               || findExclude(/spent|spend/i, /per|cost\s*per/i);
+    const impressions = find(/impressions/i);
+    const reach = find(/reach/i);
+    const clicks = find(/clicks?\b|link.*clicks/i);
+    const engagements = find(/post.*engagement|engagements?\b|interactions/i);
+    const revenue = find(/revenue|conversion.*value|purchase.*value/i);
+    const results = findExclude(/^results?$/i, /cost|per/i);
+
+    const out = [];
+    if (revenue && spend) out.push({ kind: 'ratio', label: 'ROAS', numerator: revenue.key, denominator: spend.key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: 'x', format: 'float' });
+    if (spend && impressions) out.push({ kind: 'ratio', label: 'CPM', numerator: spend.key, denominator: impressions.key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1000, suffix: '', format: 'currency' });
+    if (spend && clicks) out.push({ kind: 'ratio', label: 'CPC', numerator: spend.key, denominator: clicks.key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: '', format: 'currency' });
+    if (spend && engagements) out.push({ kind: 'ratio', label: 'Cost / Engagement', numerator: spend.key, denominator: engagements.key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: '', format: 'currency' });
+    if (clicks && impressions) out.push({ kind: 'ratio', label: 'CTR', numerator: clicks.key, denominator: impressions.key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 100, suffix: '%', format: 'float' });
+    if (engagements && reach) out.push({ kind: 'ratio', label: 'Engagement Rate', numerator: engagements.key, denominator: reach.key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 100, suffix: '%', format: 'float' });
+    if (spend && results) out.push({ kind: 'ratio', label: 'Cost / Result', numerator: spend.key, denominator: results.key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: '', format: 'currency' });
+    return out;
+  },
+
+  autoConfig(analysis, fileName) {
+    const { columns } = analysis;
+    const numCols = columns.filter(c => c.type === 'number' && c.sum !== 0).sort((a,b) => b.sum - a.sum);
+    const allStrCols = columns.filter(c => c.type === 'string' && c.uniqueCount > 1);
+    const strCols = allStrCols.filter(c => c.uniqueCount < analysis.rows.length);
+    const dateCols = columns.filter(c => c.type === 'date');
+
+    const kpis = [
+      { id: SC.uid(), kind: 'count', label: 'Rows / Campaigns', column: '__count__', agg: 'count', format: 'int', color: '#e2b65a', visible: true, showDelta: true }
+    ];
+    numCols.slice(0, 4).forEach((c, i) => {
+      const format = SC.detectFormat(c.key);
+      kpis.push({
+        id: SC.uid(), kind: 'agg',
+        label: SC.shortenLabel(c.key),
+        column: c.key,
+        agg: format === 'percent' ? 'avg' : 'sum',
+        format,
+        color: SC.PALETTE[(i+1) % SC.PALETTE.length],
+        visible: true,
+        showDelta: true
+      });
+    });
+
+    const derived = SC.suggestDerived(columns);
+    derived.slice(0, 3).forEach((d, i) => {
+      kpis.push({
+        id: SC.uid(),
+        ...d,
+        color: SC.PALETTE[(i+5) % SC.PALETTE.length],
+        visible: true,
+        showDelta: true
+      });
+    });
+
+    const charts = [];
+    const splittable = allStrCols.find(c => {
+      const sample = (c.topValues || []).slice(0, 5);
+      return sample.length && sample.every(([v]) => typeof v === 'string' && v.includes('_'));
+    });
+    if (splittable) {
+      charts.push({
+        id: SC.uid(), type: 'doughnut',
+        title: `${SC.shortenLabel(splittable.key)} — Distribution`,
+        note: 'Grouped by prefix',
+        dimension: splittable.key, dimensionMode: 'prefix',
+        metric: '__count__', agg: 'count', visible: true, comparison: 'off',
+        topN: 6
+      });
+    }
+
+    const bestCategorical = strCols.sort((a,b) => Math.abs(a.uniqueCount - 5) - Math.abs(b.uniqueCount - 5))[0];
+    if (bestCategorical) {
+      charts.push({
+        id: SC.uid(), type: 'bar',
+        title: `${SC.shortenLabel(bestCategorical.key)} — Top values`,
+        note: 'Top categories',
+        dimension: bestCategorical.key, dimensionMode: 'full',
+        metric: numCols[0] ? numCols[0].key : '__count__',
+        agg: numCols[0] ? 'sum' : 'count',
+        visible: true, topN: 8, comparison: 'overlay'
+      });
+    }
+
+    const longTextCol = allStrCols.find(c => c.uniqueCount >= analysis.rows.length * 0.6);
+    if (longTextCol && numCols[0]) {
+      charts.push({
+        id: SC.uid(), type: 'horizontalBar',
+        title: `Top by ${SC.shortenLabel(numCols[0].key)}`,
+        note: `${longTextCol.key}`,
+        dimension: longTextCol.key, dimensionMode: 'full',
+        metric: numCols[0].key, agg: 'sum',
+        visible: true, topN: 8, comparison: 'off'
+      });
+    }
+
+    if (numCols[1] && bestCategorical) {
+      charts.push({
+        id: SC.uid(), type: 'horizontalBar',
+        title: `${SC.shortenLabel(numCols[1].key)} by ${SC.shortenLabel(bestCategorical.key)}`,
+        note: 'Comparison',
+        dimension: bestCategorical.key, dimensionMode: splittable && bestCategorical === splittable ? 'prefix' : 'full',
+        metric: numCols[1].key, agg: 'sum',
+        visible: true, topN: 8, comparison: 'overlay'
+      });
+    }
+
+    return {
+      title: SC.titleFromFileName(fileName),
+      subtitle: `${analysis.rows.length} rows · ${analysis.headers.length} columns`,
+      accent: '#e2b65a',
+      updated: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      kpis,
+      charts,
+    };
+  },
+
+  titleFromFileName(name) {
+    if (!name) return 'Untitled Dashboard';
+    let n = name.replace(/\.csv$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    n = n.replace(/(\b)([a-z])/g, (m, b, c) => b + c.toUpperCase());
+    return n + ' — Dashboard';
+  },
+
+  shortenLabel(s) {
+    if (!s) return '';
+    s = String(s).replace(/\([^)]*\)/g, '').trim();
+    if (s.length > 28) s = s.slice(0, 26) + '…';
+    return s;
+  },
+
+  aggregate(rows, dimension, metric, agg, opts = {}) {
+    const { dimensionMode = 'full', topN = 10 } = opts;
+    const buckets = new Map();
+    for (const row of rows) {
+      let key;
+      if (dimension === '__all__') key = 'All';
+      else {
+        let v = row[dimension];
+        if (v === null || v === undefined || v === '') continue;
+        if (dimensionMode === 'prefix' && typeof v === 'string' && v.includes('_')) v = v.split('_')[0];
+        if (dimensionMode === 'date-month' && typeof v === 'string') {
+          const d = new Date(v); if (!isNaN(d)) v = d.toISOString().slice(0, 7);
+        }
+        if (dimensionMode === 'date-week' && typeof v === 'string') {
+          const d = new Date(v); if (!isNaN(d)) {
+            const dayOfMonth = d.getDate();
+            const wk = Math.ceil(dayOfMonth / 7);
+            v = `${d.toISOString().slice(0,7)} W${wk}`;
+          }
+        }
+        key = String(v);
+      }
+      let metricVal;
+      if (metric === '__count__') metricVal = 1;
+      else metricVal = SC.toNumber(row[metric]);
+      if (isNaN(metricVal)) metricVal = 0;
+      const cur = buckets.get(key) || { sum: 0, count: 0 };
+      cur.sum += metricVal; cur.count += 1;
+      buckets.set(key, cur);
+    }
+    const result = [...buckets.entries()].map(([key, v]) => ({
+      key,
+      value: agg === 'sum' ? v.sum : agg === 'avg' ? (v.count ? v.sum / v.count : 0) : agg === 'count' ? v.count : v.sum
+    }));
+    result.sort((a,b) => b.value - a.value);
+    if (topN && result.length > topN) {
+      const top = result.slice(0, topN - 1);
+      const rest = result.slice(topN - 1).reduce((a, b) => a + b.value, 0);
+      if (rest > 0) top.push({ key: 'Other', value: rest });
+      return top;
+    }
+    return result;
+  },
+
+  aggregateAligned(rows, labels, dimension, metric, agg, opts = {}) {
+    const { dimensionMode = 'full' } = opts;
+    const map = new Map(labels.map(l => [l, { sum: 0, count: 0 }]));
+    for (const row of rows) {
+      let v = row[dimension];
+      if (v === null || v === undefined || v === '') continue;
+      if (dimensionMode === 'prefix' && typeof v === 'string' && v.includes('_')) v = v.split('_')[0];
+      if (dimensionMode === 'date-month' && typeof v === 'string') {
+        const d = new Date(v); if (!isNaN(d)) v = d.toISOString().slice(0, 7);
+      }
+      const key = String(v);
+      if (!map.has(key)) continue;
+      let metricVal = metric === '__count__' ? 1 : SC.toNumber(row[metric]);
+      if (isNaN(metricVal)) metricVal = 0;
+      const cur = map.get(key);
+      cur.sum += metricVal; cur.count += 1;
+    }
+    return labels.map(l => {
+      const v = map.get(l);
+      return { key: l, value: agg === 'sum' ? v.sum : agg === 'avg' ? (v.count ? v.sum / v.count : 0) : v.count };
+    });
+  },
+
+  _aggColumn(rows, column, agg) {
+    if (column === '__count__') return rows.length;
+    let sum = 0, count = 0, max = -Infinity, min = Infinity;
+    for (const row of rows) {
+      const n = SC.toNumber(row[column]);
+      if (!isNaN(n)) { sum += n; count++; if (n > max) max = n; if (n < min) min = n; }
+    }
+    if (agg === 'avg') return count ? sum / count : 0;
+    if (agg === 'count') return count;
+    if (agg === 'max') return count ? max : 0;
+    if (agg === 'min') return count ? min : 0;
+    return sum;
+  },
+
+  computeKpi(rows, kpi) {
+    if (kpi.kind === 'ratio') {
+      const num = SC._aggColumn(rows, kpi.numerator, kpi.numeratorAgg || 'sum');
+      const den = SC._aggColumn(rows, kpi.denominator, kpi.denominatorAgg || 'sum');
+      if (!den) return 0;
+      return (num / den) * (kpi.multiplier || 1);
+    }
+    if (kpi.kind === 'count' || kpi.column === '__count__') return rows.length;
+    return SC._aggColumn(rows, kpi.column, kpi.agg);
+  },
+
+  formatNumber(n, format, suffix) {
+    if (n === null || n === undefined || isNaN(n)) return '—';
+    let body;
+    if (format === 'currency') {
+      const abs = Math.abs(n);
+      if (abs >= 1_000_000) body = '฿' + (n/1_000_000).toFixed(2) + 'M';
+      else if (abs >= 10_000) body = '฿' + Math.round(n).toLocaleString();
+      else body = '฿' + n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    } else if (format === 'percent') {
+      body = (Math.abs(n) <= 1.5 ? (n * 100).toFixed(1) : n.toFixed(1)) + '%';
+    } else if (format === 'float') {
+      body = n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    } else {
+      const abs = Math.abs(n);
+      if (abs >= 1_000_000) body = (n/1_000_000).toFixed(2) + 'M';
+      else if (abs >= 10_000) body = Math.round(n).toLocaleString();
+      else body = n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+    return suffix ? body + suffix : body;
+  },
+
+  formatDelta(current, prior) {
+    if (prior === null || prior === undefined || isNaN(prior) || prior === 0) {
+      return { dir: current > 0 ? 'up' : 'flat', label: '—', pct: 0 };
+    }
+    const diff = current - prior;
+    const pct = (diff / Math.abs(prior)) * 100;
+    let dir = 'flat';
+    if (Math.abs(pct) >= 0.5) dir = pct > 0 ? 'up' : 'down';
+    const sign = pct >= 0 ? '+' : '';
+    return { dir, label: sign + pct.toFixed(1) + '%', pct };
+  },
+};
+
+window.SC = SC;
+</script>
+
+<!-- ============== charts.jsx ============== -->
+<script type="text/babel" data-presets="react">
+const { useRef, useEffect, useMemo } = React;
+
+Chart.defaults.font.family = "'Manrope', system-ui, sans-serif";
+Chart.defaults.color = '#aab1c2';
+Chart.defaults.borderColor = '#232a39';
+Chart.defaults.plugins.legend.labels.color = '#aab1c2';
+Chart.defaults.plugins.legend.labels.font = { size: 12 };
+
+if (typeof window !== 'undefined' && !window.__chartPrintHooked) {
+  window.__chartPrintHooked = true;
+  window.addEventListener('beforeprint', () => {
+    Chart.defaults.color = '#374151';
+    Chart.defaults.borderColor = '#e5e7eb';
+    Chart.defaults.plugins.legend.labels.color = '#374151';
+    Object.values(Chart.instances || {}).forEach(c => {
+      try {
+        if (c.options.scales) {
+          ['x','y'].forEach(ax => {
+            if (c.options.scales[ax]) {
+              c.options.scales[ax].grid = { ...(c.options.scales[ax].grid||{}), color: 'rgba(0,0,0,0.06)' };
+              c.options.scales[ax].ticks = { ...(c.options.scales[ax].ticks||{}), color: '#6b7280' };
+            }
+          });
+        }
+        c.update('none');
+        c.resize();
+      } catch(e){}
+    });
+  });
+  window.addEventListener('afterprint', () => {
+    Chart.defaults.color = '#aab1c2';
+    Chart.defaults.borderColor = '#232a39';
+    Chart.defaults.plugins.legend.labels.color = '#aab1c2';
+    Object.values(Chart.instances || {}).forEach(c => {
+      try {
+        if (c.options.scales) {
+          ['x','y'].forEach(ax => {
+            if (c.options.scales[ax]) {
+              c.options.scales[ax].grid = { ...(c.options.scales[ax].grid||{}), color: 'rgba(255,255,255,0.05)' };
+              c.options.scales[ax].ticks = { ...(c.options.scales[ax].ticks||{}), color: '#6b7384' };
+            }
+          });
+        }
+        c.update('none');
+        c.resize();
+      } catch(e){}
+    });
+  });
+}
+
+const SCALE_OPTS = {
+  grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+  border: { display: false },
+  ticks: { color: '#6b7384', font: { size: 11, family: "'JetBrains Mono', monospace" } }
+};
+
+function ChartCanvas({ type, data, options, ariaLabel }) {
+  const canvasRef = useRef(null);
+  const chartRef = useRef(null);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const ctx = canvasRef.current.getContext('2d');
+    chartRef.current = new Chart(ctx, { type, data, options });
+    return () => { chartRef.current && chartRef.current.destroy(); };
+  }, [type]);
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+    chartRef.current.data = data;
+    chartRef.current.options = options;
+    chartRef.current.update('none');
+  }, [data, options]);
+
+  return <canvas ref={canvasRef} aria-label={ariaLabel || 'chart'} />;
+}
+
+function shortLabel(s, n = 18) {
+  s = String(s);
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+
+const tooltipStyle = {
+  backgroundColor: '#10141c', borderColor: '#232a39', borderWidth: 1, padding: 10,
+  titleColor: '#e7eaf0', bodyColor: '#aab1c2', cornerRadius: 8, boxPadding: 6,
+};
+
+function DoughnutChart({ buckets, format }) {
+  const labels = buckets.map(b => shortLabel(b.key, 22));
+  const values = buckets.map(b => b.value);
+  const colors = buckets.map((_, i) => SC.PALETTE[i % SC.PALETTE.length]);
+  const data = {
+    labels,
+    datasets: [{ data: values, backgroundColor: colors, borderColor: '#10141c', borderWidth: 3, hoverOffset: 8 }]
+  };
+  const options = {
+    responsive: true, maintainAspectRatio: false, cutout: '62%',
+    plugins: {
+      legend: { position: 'right', labels: { boxWidth: 10, boxHeight: 10, padding: 14, usePointStyle: true, pointStyle: 'circle' } },
+      tooltip: { ...tooltipStyle, callbacks: { label: (ctx) => `${ctx.label}: ${SC.formatNumber(ctx.parsed, format)}` } }
+    }
+  };
+  return <ChartCanvas type="doughnut" data={data} options={options} />;
+}
+
+function BarChart({ buckets, compBuckets, format, primaryLabel, comparisonLabel }) {
+  const labels = buckets.map(b => shortLabel(b.key, 16));
+  const values = buckets.map(b => b.value);
+
+  const datasets = [];
+  if (compBuckets) {
+    datasets.push({
+      label: primaryLabel || 'Current',
+      data: values,
+      backgroundColor: SC.COMP_PALETTE[0],
+      borderRadius: 5, borderSkipped: false, maxBarThickness: 36
+    });
+    datasets.push({
+      label: comparisonLabel || 'Prior',
+      data: compBuckets.map(b => b.value),
+      backgroundColor: SC.COMP_PALETTE[1],
+      borderRadius: 5, borderSkipped: false, maxBarThickness: 36
+    });
+  } else {
+    const colors = buckets.map((_, i) => SC.PALETTE[i % SC.PALETTE.length]);
+    datasets.push({ data: values, backgroundColor: colors, borderRadius: 6, borderSkipped: false, maxBarThickness: 56 });
+  }
+
+  const options = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tooltipStyle, callbacks: { label: (ctx) => `${ctx.dataset.label || ''}: ${SC.formatNumber(ctx.parsed.y, format)}`.trim() } }
+    },
+    scales: {
+      x: { ...SCALE_OPTS, grid: { display: false } },
+      y: { ...SCALE_OPTS, beginAtZero: true, ticks: { ...SCALE_OPTS.ticks, callback: (v) => SC.formatNumber(v, format) } }
+    }
+  };
+  return <ChartCanvas type="bar" data={{ labels, datasets }} options={options} />;
+}
+
+function HBarChart({ buckets, compBuckets, format, primaryLabel, comparisonLabel }) {
+  const labels = buckets.map(b => shortLabel(b.key, 22));
+  const values = buckets.map(b => b.value);
+
+  const datasets = [];
+  if (compBuckets) {
+    datasets.push({
+      label: primaryLabel || 'Current',
+      data: values,
+      backgroundColor: SC.COMP_PALETTE[0],
+      borderRadius: 4, borderSkipped: false, maxBarThickness: 16
+    });
+    datasets.push({
+      label: comparisonLabel || 'Prior',
+      data: compBuckets.map(b => b.value),
+      backgroundColor: SC.COMP_PALETTE[1],
+      borderRadius: 4, borderSkipped: false, maxBarThickness: 16
+    });
+  } else {
+    const colors = buckets.map((_, i) => SC.PALETTE[i % SC.PALETTE.length]);
+    datasets.push({ data: values, backgroundColor: colors, borderRadius: 6, borderSkipped: false, maxBarThickness: 26 });
+  }
+
+  const options = {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tooltipStyle, callbacks: { label: (ctx) => `${ctx.dataset.label || ''}: ${SC.formatNumber(ctx.parsed.x, format)}`.trim() } }
+    },
+    scales: {
+      x: { ...SCALE_OPTS, beginAtZero: true, ticks: { ...SCALE_OPTS.ticks, callback: (v) => SC.formatNumber(v, format) } },
+      y: { ...SCALE_OPTS, grid: { display: false } }
+    }
+  };
+  return <ChartCanvas type="bar" data={{ labels, datasets }} options={options} />;
+}
+
+function LineChart({ buckets, compBuckets, accent, format, primaryLabel, comparisonLabel }) {
+  const labels = buckets.map(b => shortLabel(b.key, 18));
+  const values = buckets.map(b => b.value);
+
+  const datasets = [{
+    label: primaryLabel || 'Current',
+    data: values,
+    borderColor: compBuckets ? SC.COMP_PALETTE[0] : (accent || '#e2b65a'),
+    backgroundColor: compBuckets ? 'rgba(90,163,240,0.10)' : 'rgba(226,182,90,0.12)',
+    tension: 0.35, fill: !compBuckets,
+    pointBackgroundColor: compBuckets ? SC.COMP_PALETTE[0] : (accent || '#e2b65a'),
+    pointBorderWidth: 0, pointRadius: 3, pointHoverRadius: 5, borderWidth: 2,
+  }];
+  if (compBuckets) {
+    datasets.push({
+      label: comparisonLabel || 'Prior',
+      data: compBuckets.map(b => b.value),
+      borderColor: SC.COMP_PALETTE[1],
+      backgroundColor: 'transparent',
+      tension: 0.35, fill: false,
+      pointBackgroundColor: SC.COMP_PALETTE[1],
+      pointBorderWidth: 0, pointRadius: 3, pointHoverRadius: 5,
+      borderWidth: 2, borderDash: [4, 4]
+    });
+  }
+
+  const options = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tooltipStyle, callbacks: { label: (ctx) => `${ctx.dataset.label || ''}: ${SC.formatNumber(ctx.parsed.y, format)}`.trim() } }
+    },
+    scales: {
+      x: { ...SCALE_OPTS, grid: { display: false } },
+      y: { ...SCALE_OPTS, beginAtZero: true, ticks: { ...SCALE_OPTS.ticks, callback: (v) => SC.formatNumber(v, format) } }
+    }
+  };
+  return <ChartCanvas type="line" data={{ labels, datasets }} options={options} />;
+}
+
+function StatChart({ buckets, compBuckets, format, primaryLabel, comparisonLabel }) {
+  const max = Math.max(1, ...buckets.map(b => b.value), ...(compBuckets ? compBuckets.map(b => b.value) : []));
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, justifyContent: 'center', height: '100%', overflowY: 'auto' }}>
+      {buckets.slice(0, 6).map((b, i) => {
+        const comp = compBuckets ? compBuckets[i] : null;
+        const delta = comp ? SC.formatDelta(b.value, comp.value) : null;
+        return (
+          <div key={b.key} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ width: 130, fontSize: 12.5, color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{shortLabel(b.key, 22)}</div>
+            <div style={{ flex: 1, position: 'relative' }}>
+              <div style={{ height: 8, background: 'var(--bg-3)', borderRadius: 6, overflow: 'hidden' }}>
+                <div style={{ width: `${(b.value / max) * 100}%`, height: '100%', background: compBuckets ? SC.COMP_PALETTE[0] : SC.PALETTE[i % SC.PALETTE.length], borderRadius: 6 }} />
+              </div>
+              {comp && (
+                <div style={{ height: 4, background: 'transparent', marginTop: 3 }}>
+                  <div style={{ width: `${(comp.value / max) * 100}%`, height: '100%', background: SC.COMP_PALETTE[1], borderRadius: 6, opacity: 0.7 }} />
+                </div>
+              )}
+            </div>
+            <div className="mono" style={{ minWidth: 80, textAlign: 'right', fontSize: 12.5, fontWeight: 600 }}>{SC.formatNumber(b.value, format)}</div>
+            {delta && (
+              <span className={`delta ${delta.dir}`} style={{ minWidth: 56, justifyContent: 'center' }}>
+                {delta.dir === 'up' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="18 15 12 9 6 15"/></svg>}
+                {delta.dir === 'down' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="6 9 12 15 18 9"/></svg>}
+                {delta.label}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function renderChart(type, props) {
+  switch (type) {
+    case 'doughnut': return <DoughnutChart {...props} />;
+    case 'bar': return <BarChart {...props} />;
+    case 'horizontalBar': return <HBarChart {...props} />;
+    case 'line': return <LineChart {...props} />;
+    case 'stat': return <StatChart {...props} />;
+    default: return <BarChart {...props} />;
+  }
+}
+
+Object.assign(window, { ChartCanvas, DoughnutChart, BarChart, HBarChart, LineChart, StatChart, renderChart });
+</script>
+
+<!-- ============== upload.jsx ============== -->
+<script type="text/babel" data-presets="react">
+function UploadScreen({ onLoad, onLoadSample }) {
+  const [drag, setDrag] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const fileInputRef = React.useRef(null);
+
+  const handleFile = (file) => {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.csv') && file.type !== 'text/csv') {
+      setError('Please drop a .csv file');
+      return;
+    }
+    setError('');
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const text = e.target.result;
+        onLoad({ text, fileName: file.name });
+      } catch (err) {
+        setError('Failed to parse: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  return (
+    <div className="upload-wrap">
+      <div className="chip accent" style={{ margin: '0 auto' }}>
+        <span className="legend-dot" style={{ background: 'var(--accent)' }}></span>
+        Drop a sheet, get a dashboard
+      </div>
+      <h1 className="upload-hero">
+        From <span className="serif accent">spreadsheet</span> to story<br />in one drop.
+      </h1>
+      <p className="upload-sub">
+        Upload any CSV from Excel, Google Sheets, Meta Ads, or your own export. We'll
+        detect the columns and build a customizable visual report you can share.
+      </p>
+
+      <div
+        className={`dropzone ${drag ? 'drag' : ''}`}
+        onClick={() => fileInputRef.current && fileInputRef.current.click()}
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); handleFile(e.dataTransfer.files[0]); }}
+      >
+        <div className="dropzone-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <div className="dropzone-title">Drop CSV here or click to choose</div>
+        <div className="dropzone-sub">Up to ~5MB · header row required · processed locally in your browser</div>
+        <input
+          ref={fileInputRef}
+          type="file" accept=".csv,text/csv" style={{ display: 'none' }}
+          onChange={(e) => handleFile(e.target.files[0])}
+        />
+      </div>
+
+      {error && <div style={{ marginTop: 14, color: 'var(--red)', fontSize: 13 }}>{error}</div>}
+
+      <button className="sample-link" onClick={onLoadSample}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+        Try with sample data (Meta Ads campaigns)
+      </button>
+
+      <div style={{ marginTop: 56, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, textAlign: 'left' }}>
+        {[
+          ['Auto-detect', 'We read your headers and pick what matters.'],
+          ['Customize', 'Choose KPIs, swap charts, edit titles inline.'],
+          ['Mobile-ready', 'Open the link on any phone — no install.'],
+          ['Private', 'Files never leave your browser.']
+        ].map(([t, d]) => (
+          <div key={t} className="card" style={{ padding: 16 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 700, marginBottom: 4 }}>{t}</div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.5 }}>{d}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="footer-tip">
+        SheetCast · v0.1 · drag a new file anytime to start over
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { UploadScreen });
+</script>
+
+<!-- ============== settings.jsx ============== -->
+<script type="text/babel" data-presets="react">
+const ACCENT_SWATCHES = [
+  { name: 'Gold', value: '#e2b65a' },
+  { name: 'Sky', value: '#5aa3f0' },
+  { name: 'Lime', value: '#a3e25a' },
+  { name: 'Coral', value: '#f06b6b' },
+  { name: 'Violet', value: '#b07ef0' },
+  { name: 'Teal', value: '#4adece' },
+];
+
+const CHART_TYPE_OPTIONS = [
+  { value: 'doughnut', label: 'Donut' },
+  { value: 'bar', label: 'Bar' },
+  { value: 'horizontalBar', label: 'Hbar' },
+  { value: 'line', label: 'Line' },
+  { value: 'stat', label: 'Rank' },
+];
+
+function SettingsPanel({ open, onClose, config, setConfig, datasets, onAddDataset, onRemoveDataset, onSwapDatasets, onRenameDataset }) {
+  if (!datasets || datasets.length === 0) return null;
+  const primary = datasets[0];
+  const comparison = datasets[1] || null;
+  const numericKeys = primary.analysis.columns.filter(c => c.type === 'number');
+  const stringKeys = primary.analysis.columns.filter(c => c.type === 'string');
+  const dateKeys = primary.analysis.columns.filter(c => c.type === 'date');
+
+  const update = (patch) => setConfig({ ...config, ...patch });
+
+  const updateKpi = (id, patch) => setConfig({ ...config, kpis: config.kpis.map(k => k.id === id ? { ...k, ...patch } : k) });
+  const removeKpi = (id) => setConfig({ ...config, kpis: config.kpis.filter(k => k.id !== id) });
+  const addKpi = () => {
+    const firstNum = numericKeys[0];
+    if (!firstNum) return;
+    setConfig({ ...config, kpis: [...config.kpis, { id: SC.uid(), kind: 'agg', label: SC.shortenLabel(firstNum.key), column: firstNum.key, agg: 'sum', format: SC.detectFormat(firstNum.key), color: '#e2b65a', visible: true, showDelta: true }] });
+  };
+  const addRatioKpi = () => {
+    const derived = SC.suggestDerived(primary.analysis.columns);
+    if (derived[0]) {
+      setConfig({ ...config, kpis: [...config.kpis, { id: SC.uid(), ...derived[0], color: '#b07ef0', visible: true, showDelta: true }] });
+    } else if (numericKeys.length >= 2) {
+      setConfig({ ...config, kpis: [...config.kpis, { id: SC.uid(), kind: 'ratio', label: 'Ratio', numerator: numericKeys[0].key, denominator: numericKeys[1].key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: '', format: 'float', color: '#b07ef0', visible: true, showDelta: true }] });
+    }
+  };
+  const moveKpi = (idx, dir) => {
+    const arr = [...config.kpis]; const j = idx + dir;
+    if (j < 0 || j >= arr.length) return;
+    [arr[idx], arr[j]] = [arr[j], arr[idx]];
+    setConfig({ ...config, kpis: arr });
+  };
+
+  const updateChart = (id, patch) => setConfig({ ...config, charts: config.charts.map(c => c.id === id ? { ...c, ...patch } : c) });
+  const removeChart = (id) => setConfig({ ...config, charts: config.charts.filter(c => c.id !== id) });
+  const addChart = () => {
+    const dim = stringKeys[0] ? stringKeys[0].key : '__all__';
+    const met = numericKeys[0] ? numericKeys[0].key : '__count__';
+    setConfig({ ...config, charts: [...config.charts, { id: SC.uid(), type: 'bar', title: 'New chart', note: '', dimension: dim, dimensionMode: 'full', metric: met, agg: numericKeys[0] ? 'sum' : 'count', topN: 8, visible: true, comparison: 'off' }] });
+  };
+  const moveChart = (idx, dir) => {
+    const arr = [...config.charts]; const j = idx + dir;
+    if (j < 0 || j >= arr.length) return;
+    [arr[idx], arr[j]] = [arr[j], arr[idx]];
+    setConfig({ ...config, charts: arr });
+  };
+
+  return (
+    <>
+      <div className={`panel-backdrop ${open ? 'open' : ''}`} onClick={onClose}></div>
+      <aside className={`panel ${open ? 'open' : ''}`} aria-label="Customize">
+        <div className="panel-head">
+          <div style={{ fontWeight: 700, fontSize: 15 }}>Customize</div>
+          <button className="btn icon ghost" onClick={onClose} aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div className="panel-body">
+
+          <div className="panel-section">
+            <div className="panel-section-title">Datasets</div>
+            {datasets.map((d, i) => (
+              <div key={d.id} className="card" style={{ padding: 12, marginBottom: 8, background: 'var(--bg-2)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span className="badge" style={{ fontSize: 9, fontWeight: 700, padding: '3px 6px', borderRadius: 4, background: i === 0 ? 'var(--accent-soft)' : 'rgba(176,126,240,0.18)', color: i === 0 ? 'var(--accent)' : '#b07ef0', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{i === 0 ? 'Current' : i === 1 ? 'Prior' : 'Extra'}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <input className="input" value={d.label} onChange={(e) => onRenameDataset(d.id, e.target.value)} style={{ height: 30, fontSize: 13, fontWeight: 600 }} />
+                    <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.fileName} · {d.analysis.rows.length} rows</div>
+                  </div>
+                  {i > 0 && (
+                    <button className="btn icon sm ghost" onClick={() => onSwapDatasets(0, i)} title="Make this current">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/></svg>
+                    </button>
+                  )}
+                  <button className="btn icon sm ghost" onClick={() => onRemoveDataset(d.id)} title="Remove">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/></svg>
+                  </button>
+                </div>
+              </div>
+            ))}
+            <button className="btn sm" onClick={onAddDataset} style={{ width: '100%' }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Upload another file
+            </button>
+            <div style={{ marginTop: 10, padding: 10, background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 8, fontSize: 12, color: 'var(--text-2)', lineHeight: 1.5 }}>
+              Add a second file to enable <strong style={{ color: 'var(--text)' }}>month-over-month comparison</strong>. KPIs will show ▲▼ vs prior, and charts can overlay two series.
+            </div>
+          </div>
+
+          <div className="panel-section">
+            <div className="panel-section-title">Header</div>
+            <label className="label">Title</label>
+            <input className="input" value={config.title} onChange={(e) => update({ title: e.target.value })} />
+            <div style={{ height: 10 }}></div>
+            <label className="label">Subtitle</label>
+            <input className="input" value={config.subtitle} onChange={(e) => update({ subtitle: e.target.value })} />
+            <div style={{ height: 10 }}></div>
+            <label className="label">Updated badge</label>
+            <input className="input" value={config.updated} onChange={(e) => update({ updated: e.target.value })} />
+          </div>
+
+          <div className="panel-section">
+            <div className="panel-section-title">Accent</div>
+            <div className="swatches">
+              {ACCENT_SWATCHES.map(sw => (
+                <div key={sw.value}
+                  className={`swatch ${config.accent === sw.value ? 'selected' : ''}`}
+                  style={{ background: sw.value }}
+                  onClick={() => update({ accent: sw.value })}
+                  title={sw.name}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="panel-section">
+            <div className="panel-section-title">Pick Metrics</div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 12, lineHeight: 1.5 }}>
+              Tick what you want on the dashboard. Each one becomes a KPI card.
+            </div>
+            <MetricPicker
+              columns={primary.analysis.columns}
+              rows={primary.rows}
+              config={config}
+              setConfig={setConfig}
+            />
+          </div>
+
+          <div className="panel-section">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <div className="panel-section-title" style={{ margin: 0 }}>Fine-tune KPI Cards</div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button className="btn sm" onClick={addKpi}>+ Metric</button>
+                <button className="btn sm" onClick={addRatioKpi}>+ Ratio</button>
+              </div>
+            </div>
+            {config.kpis.map((k, i) => (
+              <KpiEditor key={k.id} k={k} idx={i} total={config.kpis.length}
+                numericKeys={numericKeys} hasComparison={!!comparison}
+                onChange={(p) => updateKpi(k.id, p)}
+                onRemove={() => removeKpi(k.id)}
+                onMove={(d) => moveKpi(i, d)}
+              />
+            ))}
+          </div>
+
+          <div className="panel-section">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <div className="panel-section-title" style={{ margin: 0 }}>Charts</div>
+              <button className="btn sm" onClick={addChart}>+ Add</button>
+            </div>
+            {config.charts.map((c, i) => (
+              <ChartEditor key={c.id} c={c} idx={i} total={config.charts.length}
+                numericKeys={numericKeys} stringKeys={stringKeys} dateKeys={dateKeys}
+                hasComparison={!!comparison}
+                onChange={(p) => updateChart(c.id, p)}
+                onRemove={() => removeChart(c.id)}
+                onMove={(d) => moveChart(i, d)}
+              />
+            ))}
+          </div>
+
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function ToggleSwitch({ checked, onChange }) {
+  return (
+    <label className="switch">
+      <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="track"></span>
+      <span className="thumb"></span>
+    </label>
+  );
+}
+
+function KpiEditor({ k, idx, total, numericKeys, hasComparison, onChange, onRemove, onMove }) {
+  const [open, setOpen] = React.useState(false);
+  const isRatio = k.kind === 'ratio';
+  const isCount = k.kind === 'count' || k.column === '__count__';
+
+  let formula;
+  if (isCount) formula = 'Row count';
+  else if (isRatio) formula = `${SC.shortenLabel(k.numerator)} ÷ ${SC.shortenLabel(k.denominator)}`;
+  else formula = `${k.agg}(${SC.shortenLabel(k.column)})`;
+
+  return (
+    <div className="card" style={{ padding: 12, marginBottom: 8, background: 'var(--bg-2)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <ToggleSwitch checked={k.visible} onChange={(v) => onChange({ visible: v })} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {isRatio && <span style={{ display: 'inline-block', fontSize: 9, padding: '1px 5px', background: 'rgba(176,126,240,0.2)', color: '#b07ef0', borderRadius: 3, marginRight: 6, verticalAlign: 1, fontWeight: 700 }}>RATIO</span>}
+            {k.label}
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{formula}</div>
+        </div>
+        <button className="btn icon sm ghost" onClick={() => onMove(-1)} disabled={idx === 0}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="18 15 12 9 6 15"/></svg></button>
+        <button className="btn icon sm ghost" onClick={() => onMove(1)} disabled={idx === total - 1}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <button className="btn icon sm ghost" onClick={() => setOpen(!open)}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+        <button className="btn icon sm ghost" onClick={onRemove}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/></svg></button>
+      </div>
+      {open && (
+        <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div style={{ gridColumn: '1/-1' }}>
+            <label className="label">Label</label>
+            <input className="input" value={k.label} onChange={(e) => onChange({ label: e.target.value })} />
+          </div>
+
+          <div style={{ gridColumn: '1/-1' }}>
+            <label className="label">Type</label>
+            <select className="select" value={isRatio ? 'ratio' : isCount ? 'count' : 'agg'} onChange={(e) => {
+              const v = e.target.value;
+              if (v === 'ratio') {
+                const fn = numericKeys[0], fd = numericKeys[1] || numericKeys[0];
+                onChange({ kind: 'ratio', numerator: fn.key, denominator: fd.key, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: '', format: 'float' });
+              } else if (v === 'count') {
+                onChange({ kind: 'count', column: '__count__', agg: 'count' });
+              } else {
+                onChange({ kind: 'agg', column: numericKeys[0] ? numericKeys[0].key : '__count__', agg: 'sum' });
+              }
+            }}>
+              <option value="count">Row count</option>
+              <option value="agg">Single column (sum / avg / max)</option>
+              <option value="ratio">Ratio (e.g. CPM, CTR, ROAS)</option>
+            </select>
+          </div>
+
+          {!isRatio && !isCount && (
+            <>
+              <div>
+                <label className="label">Column</label>
+                <select className="select" value={k.column} onChange={(e) => onChange({ column: e.target.value, format: SC.detectFormat(e.target.value) })}>
+                  {numericKeys.map(c => <option key={c.key} value={c.key}>{c.key}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="label">Aggregation</label>
+                <select className="select" value={k.agg} onChange={(e) => onChange({ agg: e.target.value })}>
+                  <option value="sum">Sum</option>
+                  <option value="avg">Average</option>
+                  <option value="count">Non-empty count</option>
+                  <option value="max">Max</option>
+                  <option value="min">Min</option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {isRatio && (
+            <>
+              <div>
+                <label className="label">Numerator</label>
+                <select className="select" value={k.numerator} onChange={(e) => onChange({ numerator: e.target.value })}>
+                  {numericKeys.map(c => <option key={c.key} value={c.key}>{c.key}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="label">Num. agg</label>
+                <select className="select" value={k.numeratorAgg || 'sum'} onChange={(e) => onChange({ numeratorAgg: e.target.value })}>
+                  <option value="sum">Sum</option>
+                  <option value="avg">Average</option>
+                  <option value="max">Max</option>
+                </select>
+              </div>
+              <div>
+                <label className="label">Denominator</label>
+                <select className="select" value={k.denominator} onChange={(e) => onChange({ denominator: e.target.value })}>
+                  {numericKeys.map(c => <option key={c.key} value={c.key}>{c.key}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="label">Den. agg</label>
+                <select className="select" value={k.denominatorAgg || 'sum'} onChange={(e) => onChange({ denominatorAgg: e.target.value })}>
+                  <option value="sum">Sum</option>
+                  <option value="avg">Average</option>
+                  <option value="max">Max</option>
+                </select>
+              </div>
+              <div>
+                <label className="label">× Multiplier</label>
+                <input className="input" type="number" value={k.multiplier || 1} onChange={(e) => onChange({ multiplier: Number(e.target.value) })} />
+              </div>
+              <div>
+                <label className="label">Suffix</label>
+                <input className="input" value={k.suffix || ''} onChange={(e) => onChange({ suffix: e.target.value })} placeholder="x / % / ‰" />
+              </div>
+            </>
+          )}
+
+          <div style={{ gridColumn: '1/-1' }}>
+            <label className="label">Format</label>
+            <select className="select" value={k.format} onChange={(e) => onChange({ format: e.target.value })}>
+              <option value="int">Number</option>
+              <option value="float">Decimal</option>
+              <option value="currency">Currency (฿)</option>
+              <option value="percent">Percent</option>
+            </select>
+          </div>
+          <div style={{ gridColumn: '1/-1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0' }}>
+            <div>
+              <div style={{ fontSize: 12.5, fontWeight: 600 }}>Show change vs prior</div>
+              <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{hasComparison ? 'Comparison file loaded' : 'Add a second file to enable'}</div>
+            </div>
+            <ToggleSwitch checked={k.showDelta && hasComparison} onChange={(v) => onChange({ showDelta: v })} />
+          </div>
+          <div style={{ gridColumn: '1/-1' }}>
+            <label className="label">Color accent</label>
+            <div className="swatches">
+              {SC.PALETTE.map(p => (
+                <div key={p} className={`swatch ${k.color === p ? 'selected' : ''}`} style={{ background: p, width: 22, height: 22 }} onClick={() => onChange({ color: p })} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChartEditor({ c, idx, total, numericKeys, stringKeys, dateKeys, hasComparison, onChange, onRemove, onMove }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="card" style={{ padding: 12, marginBottom: 8, background: 'var(--bg-2)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <ToggleSwitch checked={c.visible} onChange={(v) => onChange({ visible: v })} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {c.comparison === 'overlay' && hasComparison && <span style={{ display: 'inline-block', fontSize: 9, padding: '1px 5px', background: 'rgba(176,126,240,0.2)', color: '#b07ef0', borderRadius: 3, marginRight: 6, verticalAlign: 1, fontWeight: 700 }}>VS</span>}
+            {c.title}
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{c.type} · {SC.shortenLabel(c.dimension)} → {c.metric === '__count__' ? 'count' : `${c.agg}(${SC.shortenLabel(c.metric)})`}</div>
+        </div>
+        <button className="btn icon sm ghost" onClick={() => onMove(-1)} disabled={idx === 0}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="18 15 12 9 6 15"/></svg></button>
+        <button className="btn icon sm ghost" onClick={() => onMove(1)} disabled={idx === total - 1}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <button className="btn icon sm ghost" onClick={() => setOpen(!open)}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+        <button className="btn icon sm ghost" onClick={onRemove}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/></svg></button>
+      </div>
+      {open && (
+        <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div style={{ gridColumn: '1/-1' }}>
+            <label className="label">Title</label>
+            <input className="input" value={c.title} onChange={(e) => onChange({ title: e.target.value })} />
+          </div>
+          <div style={{ gridColumn: '1/-1' }}>
+            <label className="label">Note</label>
+            <input className="input" value={c.note || ''} onChange={(e) => onChange({ note: e.target.value })} />
+          </div>
+          <div>
+            <label className="label">Type</label>
+            <select className="select" value={c.type} onChange={(e) => onChange({ type: e.target.value })}>
+              {CHART_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Top N</label>
+            <input className="input" type="number" min={3} max={20} value={c.topN || 8} onChange={(e) => onChange({ topN: Number(e.target.value) })} />
+          </div>
+          <div>
+            <label className="label">Group by</label>
+            <select className="select" value={c.dimension} onChange={(e) => onChange({ dimension: e.target.value })}>
+              {stringKeys.map(s => <option key={s.key} value={s.key}>{s.key}</option>)}
+              {dateKeys.map(s => <option key={s.key} value={s.key}>{s.key} (date)</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Group mode</label>
+            <select className="select" value={c.dimensionMode} onChange={(e) => onChange({ dimensionMode: e.target.value })}>
+              <option value="full">Full value</option>
+              <option value="prefix">Prefix before "_"</option>
+              <option value="date-month">By month</option>
+              <option value="date-week">By week</option>
+            </select>
+          </div>
+          <div>
+            <label className="label">Measure</label>
+            <select className="select" value={c.metric} onChange={(e) => onChange({ metric: e.target.value })}>
+              <option value="__count__">Row count</option>
+              {numericKeys.map(s => <option key={s.key} value={s.key}>{s.key}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Aggregate</label>
+            <select className="select" value={c.agg} onChange={(e) => onChange({ agg: e.target.value })} disabled={c.metric === '__count__'}>
+              <option value="sum">Sum</option>
+              <option value="avg">Average</option>
+              <option value="count">Count</option>
+            </select>
+          </div>
+          {c.type !== 'doughnut' && (
+            <div style={{ gridColumn: '1/-1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0' }}>
+              <div>
+                <div style={{ fontSize: 12.5, fontWeight: 600 }}>Overlay prior period</div>
+                <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{hasComparison ? 'Show two series side-by-side' : 'Add a second file to enable'}</div>
+              </div>
+              <ToggleSwitch checked={c.comparison === 'overlay' && hasComparison} onChange={(v) => onChange({ comparison: v ? 'overlay' : 'off' })} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MetricPicker({ columns, rows, config, setConfig }) {
+  const numericCols = columns.filter(c => c.type === 'number');
+  const suggestedRatios = SC.suggestDerived(columns);
+
+  const sortedNumeric = [...numericCols].sort((a, b) => (b.sum || 0) - (a.sum || 0));
+
+  const colorFor = (i) => SC.PALETTE[i % SC.PALETTE.length];
+
+  const rowCountKpi = config.kpis.find(k => k.kind === 'count' || k.column === '__count__');
+  const toggleRowCount = () => {
+    if (rowCountKpi) {
+      setConfig({ ...config, kpis: config.kpis.filter(k => k.id !== rowCountKpi.id) });
+    } else {
+      setConfig({ ...config, kpis: [{ id: SC.uid(), kind: 'count', label: 'Total Rows', column: '__count__', agg: 'count', format: 'int', color: '#e2b65a', visible: true, showDelta: true }, ...config.kpis] });
+    }
+  };
+
+  const findColKpi = (colKey) => config.kpis.find(k => k.kind === 'agg' && k.column === colKey);
+  const toggleColumn = (col, agg = 'sum') => {
+    const existing = findColKpi(col.key);
+    if (existing) {
+      setConfig({ ...config, kpis: config.kpis.filter(k => k.id !== existing.id) });
+    } else {
+      const format = SC.detectFormat(col.key);
+      const newKpi = {
+        id: SC.uid(),
+        kind: 'agg',
+        label: SC.shortenLabel(col.key),
+        column: col.key,
+        agg,
+        format,
+        color: colorFor(config.kpis.length),
+        visible: true,
+        showDelta: true
+      };
+      setConfig({ ...config, kpis: [...config.kpis, newKpi] });
+    }
+  };
+  const setColAgg = (col, agg) => {
+    const existing = findColKpi(col.key);
+    if (!existing) { toggleColumn(col, agg); return; }
+    setConfig({ ...config, kpis: config.kpis.map(k => k.id === existing.id ? { ...k, agg } : k) });
+  };
+
+  const findRatioKpi = (sug) => config.kpis.find(k => k.kind === 'ratio' && k.numerator === sug.numerator && k.denominator === sug.denominator);
+  const toggleRatio = (sug) => {
+    const existing = findRatioKpi(sug);
+    if (existing) {
+      setConfig({ ...config, kpis: config.kpis.filter(k => k.id !== existing.id) });
+    } else {
+      const newKpi = { id: SC.uid(), ...sug, color: colorFor(config.kpis.length), visible: true, showDelta: true };
+      setConfig({ ...config, kpis: [...config.kpis, newKpi] });
+    }
+  };
+
+  return (
+    <div>
+      <MetricRow
+        checked={!!rowCountKpi}
+        onToggle={toggleRowCount}
+        label="Total Rows"
+        sublabel="Count of records"
+        preview={SC.formatNumber(rows.length, 'int')}
+        kind="count"
+      />
+
+      {sortedNumeric.length > 0 && (
+        <div style={{ marginTop: 16 }}>
+          <div className="panel-section-title" style={{ fontSize: 11, marginBottom: 8 }}>From your sheet</div>
+          {sortedNumeric.map(col => {
+            const kpi = findColKpi(col.key);
+            const checked = !!kpi;
+            const agg = kpi ? kpi.agg : 'sum';
+            const previewVal = agg === 'avg' ? col.avg : agg === 'max' ? col.max : col.sum;
+            return (
+              <MetricRow
+                key={col.key}
+                checked={checked}
+                onToggle={() => toggleColumn(col, agg)}
+                label={SC.shortenLabel(col.key)}
+                sublabel={col.key !== SC.shortenLabel(col.key) ? col.key : ''}
+                preview={SC.formatNumber(previewVal, SC.detectFormat(col.key))}
+                kind="agg"
+                aggValue={agg}
+                onAggChange={(a) => setColAgg(col, a)}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {suggestedRatios.length > 0 && (
+        <div style={{ marginTop: 16 }}>
+          <div className="panel-section-title" style={{ fontSize: 11, marginBottom: 8 }}>Smart ratios <span style={{ color: 'var(--text-3)', fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>· derived from your columns</span></div>
+          {suggestedRatios.map(sug => {
+            const kpi = findRatioKpi(sug);
+            const checked = !!kpi;
+            const num = SC._aggColumn(rows, sug.numerator, sug.numeratorAgg || 'sum');
+            const den = SC._aggColumn(rows, sug.denominator, sug.denominatorAgg || 'sum');
+            const val = den ? (num / den) * (sug.multiplier || 1) : 0;
+            return (
+              <MetricRow
+                key={sug.label}
+                checked={checked}
+                onToggle={() => toggleRatio(sug)}
+                label={sug.label}
+                sublabel={`${SC.shortenLabel(sug.numerator)} ÷ ${SC.shortenLabel(sug.denominator)}${sug.multiplier !== 1 ? ` × ${sug.multiplier}` : ''}`}
+                preview={SC.formatNumber(val, sug.format, sug.suffix)}
+                kind="ratio"
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MetricRow({ checked, onToggle, label, sublabel, preview, kind, aggValue, onAggChange }) {
+  return (
+    <div
+      className={`metric-row ${checked ? 'on' : ''}`}
+      onClick={(e) => {
+        if (e.target.closest('.agg-toggle')) return;
+        onToggle();
+      }}
+    >
+      <div className="metric-check" aria-hidden>
+        {checked ? (
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+        ) : null}
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: checked ? 'var(--text)' : 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {kind === 'ratio' && <span style={{ display: 'inline-block', fontSize: 9, padding: '1px 5px', background: 'rgba(176,126,240,0.2)', color: '#b07ef0', borderRadius: 3, marginRight: 6, verticalAlign: 1, fontWeight: 700 }}>RATIO</span>}
+          {label}
+        </div>
+        {sublabel && <div style={{ fontSize: 10.5, color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 2 }}>{sublabel}</div>}
+      </div>
+      {kind === 'agg' && checked && (
+        <div className="agg-toggle" onClick={(e) => e.stopPropagation()}>
+          {['sum','avg','max'].map(a => (
+            <button
+              key={a}
+              className={`agg-pill ${aggValue === a ? 'on' : ''}`}
+              onClick={() => onAggChange(a)}
+            >{a}</button>
+          ))}
+        </div>
+      )}
+      <div className="mono" style={{ minWidth: 64, textAlign: 'right', fontSize: 12.5, fontWeight: 600, color: checked ? 'var(--text)' : 'var(--text-3)' }}>{preview}</div>
+    </div>
+  );
+}
+
+Object.assign(window, { SettingsPanel, MetricPicker, MetricRow });
+</script>
+
+<!-- ============== dashboard.jsx ============== -->
+<script type="text/babel" data-presets="react">
+function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAddDataset, onRemoveDataset, onSwapDatasets, onRenameDataset }) {
+  const primary = datasets[0];
+  const comparison = datasets[1] || null;
+  const others = datasets.slice(2);
+
+  const handlePrint = () => {
+    document.body.classList.add('preparing-print');
+    setTimeout(() => {
+      window.print();
+      document.body.classList.remove('preparing-print');
+    }, 100);
+  };
+
+  return (
+    <div className="container">
+      <div className="print-header">
+        <div className="ph-row">
+          <div>
+            <h1 className="ph-title">{config.title}</h1>
+            <div className="ph-sub">{config.subtitle}</div>
+          </div>
+          <div className="ph-meta">
+            <b>{primary.label}{comparison ? ` vs ${comparison.label}` : ''}</b>
+            <div>Generated {config.updated}</div>
+            <div className="ph-brand"><span className="dot"></span>SheetCast Report</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="dash-header">
+        <div className="dash-header-left">
+          <h1 className="dash-title">
+            <input className="editable" value={config.title} onChange={(e) => setConfig({ ...config, title: e.target.value })} />
+          </h1>
+          <div className="dash-subtitle">
+            <input className="editable" value={config.subtitle} onChange={(e) => setConfig({ ...config, subtitle: e.target.value })} style={{ maxWidth: 600 }} />
+          </div>
+        </div>
+        <div className="dash-header-right">
+          <span className="updated-chip">Updated: {config.updated}</span>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button className="btn sm ghost" onClick={onReset} title="Reset everything">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+              Reset
+            </button>
+            <button className="btn sm" onClick={handlePrint} title="Export as PDF">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              PDF
+            </button>
+            <button className="btn sm primary" onClick={onOpenSettings}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              Customize
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <DatasetBar
+        primary={primary}
+        comparison={comparison}
+        others={others}
+        onAdd={onAddDataset}
+        onRemove={onRemoveDataset}
+        onSwap={onSwapDatasets}
+        onRename={onRenameDataset}
+      />
+
+      <div className="kpi-grid">
+        {config.kpis.filter(k => k.visible).length === 0 && (
+          <div className="card" style={{ padding: 24, gridColumn: '1 / -1', textAlign: 'center', color: 'var(--text-3)' }}>
+            All KPIs are hidden. Open <strong style={{ color: 'var(--text-2)' }}>Customize</strong> to enable some.
+          </div>
+        )}
+        {config.kpis.filter(k => k.visible).map(k => (
+          <KpiCard key={k.id} kpi={k} primary={primary} comparison={comparison} />
+        ))}
+      </div>
+
+      {config.charts.filter(c => c.visible).length === 0 ? (
+        <div className="card" style={{ padding: 24, marginTop: 26, textAlign: 'center', color: 'var(--text-3)' }}>
+          No charts visible. Add one in <strong style={{ color: 'var(--text-2)' }}>Customize</strong>.
+        </div>
+      ) : (
+        <>
+          <div className="section-label">Breakdowns</div>
+          <div className="chart-grid">
+            {config.charts.filter(c => c.visible).map(c => (
+              <ChartCard key={c.id} chart={c} primary={primary} comparison={comparison} accent={config.accent} />
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="section-label">Source data — {primary.label}</div>
+      <DataPreview analysis={primary.analysis} />
+
+      <div className="print-footer">
+        <span>SheetCast · Generated from {primary.fileName}{comparison ? ` & ${comparison.fileName}` : ''}</span>
+        <span>{config.title} · {config.updated}</span>
+      </div>
+    </div>
+  );
+}
+
+function DatasetBar({ primary, comparison, others, onAdd, onRemove, onSwap, onRename }) {
+  return (
+    <div className="dataset-bar">
+      <span style={{ fontSize: 11, color: 'var(--text-3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Datasets</span>
+      <DatasetPill ds={primary} role="primary" onRemove={() => onRemove(primary.id)} onRename={(v) => onRename(primary.id, v)} />
+      {comparison && (
+        <>
+          <span className="vs">vs</span>
+          <DatasetPill ds={comparison} role="compare" onRemove={() => onRemove(comparison.id)} onRename={(v) => onRename(comparison.id, v)} />
+          <button className="btn sm ghost" onClick={() => onSwap(0, 1)} title="Swap which is primary">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+        </>
+      )}
+      {others.map((d, i) => (
+        <DatasetPill key={d.id} ds={d} role="other" onRemove={() => onRemove(d.id)} onRename={(v) => onRename(d.id, v)} />
+      ))}
+      <button className="btn sm" onClick={onAdd} style={{ marginLeft: 'auto' }}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        {comparison ? 'Add another file' : 'Add comparison file'}
+      </button>
+    </div>
+  );
+}
+
+function DatasetPill({ ds, role, onRemove, onRename }) {
+  const [editing, setEditing] = React.useState(false);
+  const [val, setVal] = React.useState(ds.label);
+  React.useEffect(() => setVal(ds.label), [ds.label]);
+
+  const commit = () => { onRename(val.trim() || ds.label); setEditing(false); };
+
+  return (
+    <div className={`dataset-pill ${role}`}>
+      <span className="badge">{role === 'primary' ? 'Current' : role === 'compare' ? 'Prior' : 'Extra'}</span>
+      {editing ? (
+        <input
+          autoFocus
+          value={val}
+          onChange={(e) => setVal(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { setVal(ds.label); setEditing(false); } }}
+          style={{ background: 'transparent', border: 'none', outline: 'none', color: 'inherit', font: 'inherit', width: Math.max(80, val.length * 7) + 'px' }}
+        />
+      ) : (
+        <span onClick={() => setEditing(true)} style={{ cursor: 'text', fontWeight: 600 }}>{ds.label}</span>
+      )}
+      <span style={{ fontSize: 11, opacity: 0.7 }}>· {ds.analysis.rows.length} rows</span>
+      <span className="close" onClick={onRemove} title="Remove">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </span>
+    </div>
+  );
+}
+
+function KpiCard({ kpi, primary, comparison }) {
+  const currentValue = React.useMemo(() => SC.computeKpi(primary.rows, kpi), [primary, kpi]);
+  const priorValue = React.useMemo(() => comparison ? SC.computeKpi(comparison.rows, kpi) : null, [comparison, kpi]);
+
+  const delta = (kpi.showDelta && comparison && priorValue !== null)
+    ? SC.formatDelta(currentValue, priorValue) : null;
+
+  const lowerIsBetter = kpi.kind === 'ratio' && /cost|cpc|cpm/i.test(kpi.label);
+  let deltaClass = delta ? delta.dir : '';
+  if (delta && lowerIsBetter) {
+    if (delta.dir === 'up') deltaClass = 'down';
+    else if (delta.dir === 'down') deltaClass = 'up';
+  }
+
+  return (
+    <div className="card kpi">
+      <div className="kpi-label">{kpi.label}</div>
+      <div className="kpi-value" style={{ color: kpi.color }}>
+        {SC.formatNumber(currentValue, kpi.format, kpi.suffix)}
+      </div>
+      <div className="kpi-foot">
+        {delta ? (
+          <>
+            <span className={`delta ${deltaClass}`}>
+              {delta.dir === 'up' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="18 15 12 9 6 15"/></svg>}
+              {delta.dir === 'down' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="6 9 12 15 18 9"/></svg>}
+              {delta.dir === 'flat' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="5" y1="12" x2="19" y2="12"/></svg>}
+              {delta.label}
+            </span>
+            <span className="kpi-prior">vs {SC.formatNumber(priorValue, kpi.format, kpi.suffix)} prior</span>
+          </>
+        ) : kpi.kind === 'ratio' ? (
+          <span className="kpi-prior">
+            {SC.shortenLabel(kpi.numerator)} ÷ {SC.shortenLabel(kpi.denominator)}{kpi.multiplier && kpi.multiplier !== 1 ? ` × ${kpi.multiplier}` : ''}
+          </span>
+        ) : kpi.column === '__count__' || kpi.kind === 'count' ? (
+          <span className="kpi-prior">{primary.label}</span>
+        ) : (
+          <span className="kpi-prior">{kpi.agg} · {primary.label}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ChartCard({ chart, primary, comparison, accent }) {
+  const buckets = React.useMemo(() =>
+    SC.aggregate(primary.rows, chart.dimension, chart.metric, chart.agg, {
+      dimensionMode: chart.dimensionMode,
+      topN: chart.topN || 8
+    }),
+    [primary, chart.dimension, chart.metric, chart.agg, chart.dimensionMode, chart.topN]
+  );
+
+  const compBuckets = React.useMemo(() => {
+    if (!comparison || chart.comparison !== 'overlay') return null;
+    const labels = buckets.map(b => b.key);
+    return SC.aggregateAligned(comparison.rows, labels, chart.dimension, chart.metric, chart.agg, {
+      dimensionMode: chart.dimensionMode
+    });
+  }, [comparison, buckets, chart]);
+
+  const format = React.useMemo(() => {
+    if (chart.metric === '__count__') return 'int';
+    return SC.detectFormat(chart.metric);
+  }, [chart.metric]);
+
+  const wide = chart.type === 'horizontalBar' && (chart.topN || 8) > 6;
+  const hasComparison = compBuckets && comparison;
+  const noteText = chart.note || (hasComparison ? `${primary.label} vs ${comparison.label}` : '');
+
+  return (
+    <div className={`card chart-card ${wide ? 'wide' : ''}`}>
+      <div className="chart-head">
+        <div>
+          <div className="chart-title">{chart.title}</div>
+          {noteText && <div className="chart-note" style={{ marginTop: 4 }}>{noteText}</div>}
+        </div>
+        {hasComparison ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: SC.COMP_PALETTE[0] }}></span>
+              <span style={{ color: 'var(--text-2)' }}>{primary.label}</span>
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: SC.COMP_PALETTE[1] }}></span>
+              <span style={{ color: 'var(--text-2)' }}>{comparison.label}</span>
+            </span>
+          </div>
+        ) : (
+          <div className="chart-note">{buckets.length} groups</div>
+        )}
+      </div>
+      <div className="chart-body">
+        {buckets.length === 0
+          ? <div style={{ color: 'var(--text-3)', textAlign: 'center', paddingTop: 80 }}>No data</div>
+          : renderChart(chart.type, { buckets, compBuckets, accent, format, primaryLabel: primary.label, comparisonLabel: comparison ? comparison.label : null })}
+      </div>
+    </div>
+  );
+}
+
+function DataPreview({ analysis }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const rows = expanded ? analysis.rows : analysis.rows.slice(0, 6);
+  return (
+    <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 12.5 }}>
+          <thead>
+            <tr>
+              {analysis.headers.map(h => (
+                <th key={h} style={{ textAlign: 'left', padding: '12px 14px', borderBottom: '1px solid var(--line)', color: 'var(--text-3)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', whiteSpace: 'nowrap', background: 'var(--bg-2)' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i}>
+                {analysis.headers.map(h => (
+                  <td key={h} style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)', color: 'var(--text-2)', whiteSpace: 'nowrap', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {String(r[h] || '')}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {analysis.rows.length > 6 && (
+        <div style={{ padding: 12, textAlign: 'center', borderTop: '1px solid var(--line)' }}>
+          <button className="btn sm ghost" onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Collapse' : `Show all ${analysis.rows.length} rows`}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+Object.assign(window, { Dashboard });
+</script>
+
+<!-- ============== app.jsx ============== -->
+<script type="text/babel" data-presets="react">
+const SAMPLE_CSV_APR = `Reporting starts,Reporting ends,Campaign name,Campaign delivery,Results,Result indicator,Cost per results,Ad set budget,Ad set budget type,Amount spent (THB),Impressions,Reach,Ends,Attribution setting,Post engagements
+2026-04-01,2026-04-30,Kenzai_APR26_Reach_Hero_4000,completed,267702,reach,14.93,Using ad set budget,0,3998.91,484568,267702,2026-04-30,7-day click or 1-day view,688
+2026-04-01,2026-04-30,Fareast_APR26_Reach_Hero_1000,completed,87995,reach,11.36,1000,Lifetime,999.88,118050,87995,2026-04-30,7-day click or 1-day view,126
+2026-04-01,2026-04-30,Kenzai_APR26_Engagement_Trendy_1000,completed,719,actions:post_engagement,1.38,1000,Lifetime,997.03,38218,23539,2026-04-29,7-day click or 1-day view,719
+2026-04-01,2026-04-30,Fareast_APR26_Engagement_Modern_1000,completed,740,actions:post_engagement,1.34,1000,Lifetime,998.4,17723,9193,2026-04-29,7-day click or 1-day view,740
+2026-04-01,2026-04-30,Kenzai_APR26_Engagement_ArchiInvite_1000,completed,422,actions:post_engagement,1.58,1000,Lifetime,666.96,12900,8245,2026-05-02,7-day click or 1-day view,422
+2026-04-01,2026-04-30,Fareast_APR26_Engagement_Classic_1000,completed,1025,actions:post_engagement,0.97,1000,Lifetime,999.9,31164,18332,2026-04-30,7-day click or 1-day view,1025
+2026-04-01,2026-04-30,Kenzai_APR26_Engagement_ArchiVibes_1000,completed,403,actions:post_engagement,2.44,1000,Lifetime,987.05,34827,32534,2026-04-30,7-day click or 1-day view,403
+2026-04-01,2026-04-30,Kenzai_APR26_Engagement_VDOArchi_1000,completed,14480,actions:post_engagement,0.06,1000,Lifetime,996.55,33217,27750,2026-04-30,7-day click or 1-day view,14480
+2026-04-01,2026-04-30,Kenzai_APR26_Instagram_VDOArchi_1000,completed,459,profile_visit_view,2.17,1000,Lifetime,999.47,43791,37895,2026-04-30,1-day click,3722
+2026-04-01,2026-04-30,Kenzai_APR26_Engagement_ArchiQuote_1000,completed,275,actions:post_engagement,3.62,1000,Lifetime,996.21,40999,37012,2026-04-30,7-day click or 1-day view,275
+2026-04-01,2026-04-30,Kenzai_APR26_Engagement_Varunn_1000,completed,592,actions:post_engagement,1.68,1000,Lifetime,997.05,28452,18203,2026-04-30,7-day click or 1-day view,592
+2026-04-01,2026-04-30,Kenzai_APR26_Instagram_Varunn_500,completed,212,profile_visit_view,2.35,500,Lifetime,498.42,12340,8923,2026-04-30,1-day click,1502`;
+
+const SAMPLE_CSV_MAR = `Reporting starts,Reporting ends,Campaign name,Campaign delivery,Results,Result indicator,Cost per results,Ad set budget,Ad set budget type,Amount spent (THB),Impressions,Reach,Ends,Attribution setting,Post engagements
+2026-03-01,2026-03-31,Kenzai_MAR26_Reach_Hero_4000,completed,198400,reach,17.21,Using ad set budget,0,3414.74,372301,198400,2026-03-31,7-day click or 1-day view,512
+2026-03-01,2026-03-31,Fareast_MAR26_Reach_Hero_1000,completed,72180,reach,13.85,1000,Lifetime,999.92,98421,72180,2026-03-31,7-day click or 1-day view,98
+2026-03-01,2026-03-31,Kenzai_MAR26_Engagement_DesignWeek_1000,completed,612,actions:post_engagement,1.63,1000,Lifetime,997.65,32118,21443,2026-03-31,7-day click or 1-day view,612
+2026-03-01,2026-03-31,Fareast_MAR26_Engagement_Heritage_1000,completed,580,actions:post_engagement,1.72,1000,Lifetime,998.21,15233,8221,2026-03-31,7-day click or 1-day view,580
+2026-03-01,2026-03-31,Kenzai_MAR26_Engagement_SpringPalette_1000,completed,331,actions:post_engagement,2.02,1000,Lifetime,668.92,11212,7841,2026-03-31,7-day click or 1-day view,331
+2026-03-01,2026-03-31,Fareast_MAR26_Engagement_Soft_1000,completed,892,actions:post_engagement,1.12,1000,Lifetime,999.45,28122,16432,2026-03-31,7-day click or 1-day view,892
+2026-03-01,2026-03-31,Kenzai_MAR26_Engagement_PaletteStudy_1000,completed,318,actions:post_engagement,3.13,1000,Lifetime,996.04,30041,28213,2026-03-31,7-day click or 1-day view,318
+2026-03-01,2026-03-31,Kenzai_MAR26_Engagement_Spring_VDO_1000,completed,10221,actions:post_engagement,0.097,1000,Lifetime,994.21,27880,24122,2026-03-31,7-day click or 1-day view,10221
+2026-03-01,2026-03-31,Kenzai_MAR26_Instagram_Spring_1000,completed,388,profile_visit_view,2.57,1000,Lifetime,998.32,38221,32014,2026-03-31,1-day click,2914
+2026-03-01,2026-03-31,Kenzai_MAR26_Engagement_Quote2_1000,completed,221,actions:post_engagement,4.51,1000,Lifetime,996.85,36014,33012,2026-03-31,7-day click or 1-day view,221`;
+
+const STORAGE_KEY = 'sheetcast.v3';
+
+function App() {
+  const [view, setView] = React.useState('upload');
+  const [datasets, setDatasets] = React.useState([]);
+  const [config, setConfig] = React.useState(null);
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const fileInputRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (datasets.length === 0 || !config) return;
+    try {
+      const payload = {
+        datasets: datasets.map(d => ({ id: d.id, label: d.label, fileName: d.fileName, headers: d.headers, rows: d.rows })),
+        config
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }, [datasets, config]);
+
+  React.useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (p && p.datasets && p.config) {
+        const ds = p.datasets.map(d => ({ ...d, analysis: SC.analyze({ headers: d.headers, rows: d.rows }) }));
+        setDatasets(ds);
+        setConfig(p.config);
+        setView('dashboard');
+      }
+    } catch (e) {}
+  }, []);
+
+  React.useEffect(() => {
+    if (config && config.accent) {
+      document.documentElement.style.setProperty('--accent', config.accent);
+      const r = parseInt(config.accent.slice(1,3),16);
+      const g = parseInt(config.accent.slice(3,5),16);
+      const b = parseInt(config.accent.slice(5,7),16);
+      document.documentElement.style.setProperty('--accent-soft', `rgba(${r},${g},${b},0.14)`);
+    }
+  }, [config && config.accent]);
+
+  const buildDataset = (text, fileName) => {
+    const parsed = SC.parseCSV(text);
+    const analysis = SC.analyze(parsed);
+    const label = SC.titleFromFileName(fileName).replace(' — Dashboard', '').slice(0, 28);
+    return {
+      id: SC.uid(),
+      label,
+      fileName,
+      headers: analysis.headers,
+      rows: analysis.rows,
+      analysis
+    };
+  };
+
+  const handleInitialLoad = ({ text, fileName }) => {
+    const ds = buildDataset(text, fileName);
+    const config = SC.autoConfig(ds.analysis, fileName);
+    config.title = SC.titleFromFileName(fileName);
+    setDatasets([ds]);
+    setConfig(config);
+    setView('dashboard');
+  };
+
+  const handleAddDataset = ({ text, fileName }) => {
+    const ds = buildDataset(text, fileName);
+    setDatasets(curr => [...curr, ds].slice(0, 4));
+  };
+
+  const handleLoadSamples = (withComparison) => {
+    const apr = buildDataset(SAMPLE_CSV_APR, 'Kenzai April 2026.csv');
+    apr.label = 'April 2026';
+    const config = SC.autoConfig(apr.analysis, 'Kenzai Performance.csv');
+    config.title = 'Kenzai — Monthly Performance';
+    config.subtitle = 'Meta Ads · Organic + Paid · Month-over-Month';
+    if (withComparison) {
+      const mar = buildDataset(SAMPLE_CSV_MAR, 'Kenzai March 2026.csv');
+      mar.label = 'March 2026';
+      setDatasets([apr, mar]);
+    } else {
+      setDatasets([apr]);
+    }
+    setConfig(config);
+    setView('dashboard');
+  };
+
+  const handleReset = () => {
+    if (!confirm('Discard current dashboard and start over?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    setView('upload');
+    setDatasets([]);
+    setConfig(null);
+  };
+
+  const removeDataset = (id) => {
+    if (datasets.length <= 1) {
+      if (confirm('This is the only dataset. Reset to upload?')) handleReset();
+      return;
+    }
+    setDatasets(datasets.filter(d => d.id !== id));
+  };
+
+  const swapDatasets = (a, b) => {
+    const arr = [...datasets];
+    [arr[a], arr[b]] = [arr[b], arr[a]];
+    setDatasets(arr);
+  };
+
+  const renameDataset = (id, label) => {
+    setDatasets(datasets.map(d => d.id === id ? { ...d, label } : d));
+  };
+
+  const triggerAddFile = () => fileInputRef.current && fileInputRef.current.click();
+  const handleFilePicked = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => handleAddDataset({ text: ev.target.result, fileName: file.name });
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  return (
+    <div className="app">
+      <div className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <div className="dot">S</div>
+            <span>SheetCast</span>
+            <span style={{ color: 'var(--text-3)', fontWeight: 400, fontSize: 12, marginLeft: 2 }}>· CSV → Dashboard</span>
+          </div>
+          <div style={{ flex: 1 }}></div>
+          {view === 'dashboard' && datasets[0] && (
+            <span className="chip" title={datasets[0].fileName}>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              {datasets.length} {datasets.length === 1 ? 'file' : 'files'}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <input ref={fileInputRef} type="file" accept=".csv,text/csv" style={{ display: 'none' }} onChange={handleFilePicked} />
+
+      {view === 'upload' && (
+        <UploadScreen onLoad={handleInitialLoad} onLoadSample={() => handleLoadSamples(true)} />
+      )}
+
+      {view === 'dashboard' && datasets.length > 0 && config && (
+        <>
+          <Dashboard
+            datasets={datasets}
+            config={config}
+            setConfig={setConfig}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onReset={handleReset}
+            onAddDataset={triggerAddFile}
+            onRemoveDataset={removeDataset}
+            onSwapDatasets={swapDatasets}
+            onRenameDataset={renameDataset}
+          />
+          <SettingsPanel
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            config={config}
+            setConfig={setConfig}
+            datasets={datasets}
+            onAddDataset={triggerAddFile}
+            onRemoveDataset={removeDataset}
+            onSwapDatasets={swapDatasets}
+            onRenameDataset={renameDataset}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

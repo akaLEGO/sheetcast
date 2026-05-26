@@ -1,0 +1,7 @@
+.DS_Store
+.claude/
+node_modules/
+
+# Original handoff bundle and reference source files — not part of the deploy
+PDF Converter-handoff.zip
+pdf-converter/
