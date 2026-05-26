@@ -10,32 +10,48 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0b0d11;
-    --bg-1: #11141a;
-    --bg-2: #161a21;
-    --bg-3: #1c2129;
-    --line: rgba(255,255,255,0.06);
-    --line-2: rgba(255,255,255,0.12);
-    --text: #ecedef;
-    --text-2: #9ea4b0;
-    --text-3: #5f6573;
-    --accent: #e2b65a;
-    --accent-soft: rgba(226,182,90,0.10);
-    --blue: #5aa3f0;
-    --orange: #f0934d;
+    --bg: #eef0f5;
+    --bg-1: #ffffff;
+    --bg-2: #f6f7fb;
+    --bg-3: #eef0f5;
+    --line: #e8eaf0;
+    --line-2: #d9dce4;
+    --text: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --accent: #6366f1;
+    --accent-soft: rgba(99,102,241,0.10);
+    --blue: #60a5fa;
+    --orange: #fb923c;
     --green: #4ade80;
-    --red: #f06b6b;
-    --purple: #b07ef0;
-    --pink: #f06bb5;
-    --teal: #4adece;
-    --shadow: none;
-    --radius: 12px;
-    --radius-sm: 8px;
+    --red: #f87171;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --teal: #5eead4;
+    --gold: #d4a347;
+    --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -10px rgba(15,23,42,0.08);
+    --shadow-lg: 0 4px 8px rgba(15,23,42,0.05), 0 24px 48px -16px rgba(15,23,42,0.12);
+    --radius: 18px;
+    --radius-sm: 12px;
     --meta: #1877f2;
     --google: #4285f4;
     --linkedin: #0a66c2;
     --tiktok: #ff0050;
+    /* Pastel palette for KPI cards */
+    --kpi-sky: #d6e8fb;
+    --kpi-lavender: #e0d8f7;
+    --kpi-mint: #cfe9d8;
+    --kpi-rose: #f1d4e8;
+    --kpi-peach: #fde2d4;
+    --kpi-butter: #fef3c2;
+    --kpi-sky-fg: #2563eb;
+    --kpi-lavender-fg: #7c3aed;
+    --kpi-mint-fg: #16a34a;
+    --kpi-rose-fg: #db2777;
+    --kpi-peach-fg: #ea580c;
+    --kpi-butter-fg: #ca8a04;
   }
+  html { background: var(--bg); }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   body { min-height: 100vh; }
@@ -54,8 +70,8 @@
     white-space: nowrap;
   }
   .btn:hover { background: var(--bg-3); border-color: var(--line-2); }
-  .btn.primary { background: var(--text); color: #0b0d11; border-color: transparent; font-weight: 600; }
-  .btn.primary:hover { background: #fff; }
+  .btn.primary { background: var(--text); color: #ffffff; border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { background: #1e293b; }
   .btn.accent { background: var(--accent); color: #1a1408; border-color: transparent; font-weight: 600; }
   .btn.accent:hover { background: #ecc474; }
   .btn.ghost { background: transparent; }
@@ -68,6 +84,7 @@
     background: var(--bg-1);
     border: 1px solid var(--line);
     border-radius: var(--radius);
+    box-shadow: var(--shadow);
   }
   .section-label {
     display: flex; align-items: center; gap: 8px;
@@ -100,20 +117,20 @@
   /* Scrollbar */
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+  ::-webkit-scrollbar-thumb { background: #d4d7df; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #b8bcc7; }
 
   /* App shell */
   .app { min-height: 100vh; display: flex; flex-direction: column; }
   .topbar {
     position: sticky; top: 0; z-index: 40;
     backdrop-filter: blur(14px);
-    background: rgba(10,13,18,0.78);
+    background: rgba(238,240,245,0.85);
     border-bottom: 1px solid var(--line);
   }
   .topbar-inner { max-width: 1480px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
   .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; letter-spacing: -0.015em; }
-  .brand .dot { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; color: #1a1408; font-weight: 800; font-size: 11px; }
+  .brand .dot { width: 22px; height: 22px; border-radius: 7px; background: var(--text); display: grid; place-items: center; color: #ffffff; font-weight: 800; font-size: 11px; }
 
   /* Content */
   .container { max-width: 1480px; margin: 0 auto; padding: 24px 20px 80px; width: 100%; }
@@ -131,12 +148,44 @@
   }
 
   /* KPI grid */
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-  .kpi { padding: 16px 18px; min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; }
-  .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: 0.10em; text-transform: uppercase; }
-  .kpi-value { font-family: 'Manrope', system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: clamp(24px, 2.8vw, 30px); font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; margin: 14px 0 8px; word-break: break-word; color: var(--text); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .kpi {
+    padding: 18px 20px; min-height: 132px;
+    display: flex; flex-direction: column; gap: 8px;
+    border: none !important; border-radius: 18px;
+    background: var(--bg-1); box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .kpi-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; flex: none;
+  }
+  .kpi-icon svg { width: 18px; height: 18px; }
+  .kpi-label { font-size: 12.5px; font-weight: 500; color: var(--text-2); letter-spacing: 0; text-transform: none; }
+  .kpi-value-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .kpi-value {
+    font-family: 'Manrope', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+    font-size: clamp(22px, 2.6vw, 30px); font-weight: 800;
+    line-height: 1.05; letter-spacing: -0.025em; word-break: break-word; color: var(--text);
+  }
   .kpi-foot { font-size: 11.5px; color: var(--text-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .kpi-prior { color: var(--text-3); font-size: 11px; }
+  /* Pastel variants */
+  .kpi.pastel-sky      { background: var(--kpi-sky); }
+  .kpi.pastel-lavender { background: var(--kpi-lavender); }
+  .kpi.pastel-mint     { background: var(--kpi-mint); }
+  .kpi.pastel-rose     { background: var(--kpi-rose); }
+  .kpi.pastel-peach    { background: var(--kpi-peach); }
+  .kpi.pastel-butter   { background: var(--kpi-butter); }
+  .kpi.pastel-sky      .kpi-icon { background: rgba(37,99,235,0.18); color: var(--kpi-sky-fg); }
+  .kpi.pastel-lavender .kpi-icon { background: rgba(124,58,237,0.16); color: var(--kpi-lavender-fg); }
+  .kpi.pastel-mint     .kpi-icon { background: rgba(22,163,74,0.16); color: var(--kpi-mint-fg); }
+  .kpi.pastel-rose     .kpi-icon { background: rgba(219,39,119,0.14); color: var(--kpi-rose-fg); }
+  .kpi.pastel-peach    .kpi-icon { background: rgba(234,88,12,0.14); color: var(--kpi-peach-fg); }
+  .kpi.pastel-butter   .kpi-icon { background: rgba(202,138,4,0.16); color: var(--kpi-butter-fg); }
+  .kpi.pastel-sky      .kpi-label, .kpi.pastel-lavender .kpi-label, .kpi.pastel-mint .kpi-label,
+  .kpi.pastel-rose     .kpi-label, .kpi.pastel-peach    .kpi-label, .kpi.pastel-butter .kpi-label { color: rgba(15,23,42,0.65); }
   /* delta chip */
   .delta { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
   .delta.up { background: rgba(74,222,128,0.14); color: #4ade80; }
@@ -148,12 +197,12 @@
   .dataset-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .dataset-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); font-size: 12px; cursor: pointer; transition: all .12s; white-space: nowrap; }
   .dataset-pill:hover { border-color: var(--line-2); }
-  .dataset-pill.primary { background: var(--accent-soft); border-color: rgba(226,182,90,0.4); color: var(--accent); }
-  .dataset-pill.compare { background: rgba(176,126,240,0.10); border-color: rgba(176,126,240,0.35); color: #b07ef0; }
-  .dataset-pill .badge { font-size: 9.5px; font-weight: 700; padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); text-transform: uppercase; letter-spacing: 0.06em; }
+  .dataset-pill.primary { background: rgba(99,102,241,0.10); border-color: rgba(99,102,241,0.30); color: #4f46e5; }
+  .dataset-pill.compare { background: rgba(244,114,182,0.10); border-color: rgba(244,114,182,0.30); color: #be185d; }
+  .dataset-pill .badge { font-size: 9.5px; font-weight: 700; padding: 2px 5px; border-radius: 4px; background: rgba(15,23,42,0.06); color: rgba(15,23,42,0.65); text-transform: uppercase; letter-spacing: 0.06em; }
   .dataset-pill .platform-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
   .dataset-pill .close { display: inline-flex; padding: 2px; border-radius: 4px; opacity: 0.5; cursor: pointer; }
-  .dataset-pill .close:hover { opacity: 1; background: rgba(255,255,255,0.08); }
+  .dataset-pill .close:hover { opacity: 1; background: rgba(15,23,42,0.06); }
   .dataset-bar .vs { font-size: 10.5px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
 
   /* Platform colors */
@@ -205,7 +254,7 @@
     padding: 50px 24px; background: var(--bg-1);
     transition: all .15s ease; cursor: pointer; position: relative;
   }
-  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(226,182,90,0.04); }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(99,102,241,0.04); }
   .dropzone-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 14px; background: var(--bg-3); display: grid; place-items: center; border: 1px solid var(--line-2); }
   .dropzone-title { font-size: 18px; font-weight: 700; }
   .dropzone-sub { color: var(--text-2); font-size: 13.5px; margin-top: 6px; }
@@ -213,7 +262,7 @@
   .sample-link:hover { color: var(--accent); }
 
   /* Settings panel */
-  .panel-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .panel-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .2s; }
   .panel-backdrop.open { opacity: 1; pointer-events: auto; }
   .panel {
     position: fixed; top: 0; right: 0; height: 100vh; width: min(420px, 100%);
@@ -235,7 +284,7 @@
   .item-row .meta { font-size: 11px; color: var(--text-3); }
 
   .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--text-2); }
-  .chip.accent { background: var(--accent-soft); border-color: rgba(226,182,90,0.35); color: var(--accent); }
+  .chip.accent { background: var(--accent-soft); border-color: rgba(99,102,241,0.25); color: var(--accent); }
 
   /* Theme picker */
   .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -289,15 +338,15 @@
   .filter-pill {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 5px 10px; border-radius: 999px;
-    background: rgba(90,163,240,0.10); border: 1px solid rgba(90,163,240,0.35);
-    color: #cfe2f8; font-size: 12px; cursor: pointer; white-space: nowrap;
+    background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.25);
+    color: #4338ca; font-size: 12px; cursor: pointer; white-space: nowrap;
     transition: all .15s;
   }
-  .filter-pill:hover { background: rgba(90,163,240,0.16); }
-  .filter-pill .filter-pill-col { font-weight: 700; opacity: 0.8; }
+  .filter-pill:hover { background: rgba(99,102,241,0.14); }
+  .filter-pill .filter-pill-col { font-weight: 700; opacity: 0.85; }
   .filter-pill .filter-pill-val { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
   .filter-pill .close { display: inline-flex; padding: 2px; border-radius: 4px; opacity: 0.55; }
-  .filter-pill .close:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+  .filter-pill .close:hover { opacity: 1; background: rgba(15,23,42,0.08); }
   .filter-bar .row-count {
     margin-left: auto; font-size: 11.5px; color: var(--text-3);
     font-family: 'JetBrains Mono', monospace;
@@ -328,10 +377,11 @@
 
   /* AI Analyst card */
   .ai-analyst-card {
-    padding: 18px 20px;
+    padding: 20px 22px;
     margin-bottom: 12px;
-    background: linear-gradient(135deg, rgba(176,126,240,0.08), rgba(226,182,90,0.06));
-    border: 1px solid rgba(176,126,240,0.3);
+    background: linear-gradient(135deg, #f3edff 0%, #fff0f7 100%);
+    border: 1px solid rgba(167,139,250,0.25);
+    box-shadow: var(--shadow);
     position: relative;
   }
   .ai-head {
@@ -344,8 +394,8 @@
   }
   .ai-badge {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 9px; border-radius: 6px;
-    background: linear-gradient(135deg, #b07ef0, #f06bb5);
+    padding: 4px 10px; border-radius: 7px;
+    background: linear-gradient(135deg, #a78bfa, #f472b6);
     color: #fff; font-size: 10.5px; font-weight: 800;
     letter-spacing: 0.06em; text-transform: uppercase;
   }
@@ -569,8 +619,8 @@
 <!-- ============== utils.js ============== -->
 <script>
 const SC = {
-  PALETTE: ['#5aa3f0','#f0934d','#4ade80','#e2b65a','#b07ef0','#4adece','#f06bb5','#f06b6b'],
-  COMP_PALETTE: ['#5aa3f0','#b07ef0'],
+  PALETTE: ['#7fc8f8','#b8a6e5','#9ad9bb','#fbcfe8','#fde18a','#5eead4','#f5a48b','#a78bfa'],
+  COMP_PALETTE: ['#a78bfa','#f472b6'],
 
   uid() { return Math.random().toString(36).slice(2, 9); },
 
@@ -1404,57 +1454,26 @@ window.SC = SC;
 const { useRef, useEffect, useMemo } = React;
 
 Chart.defaults.font.family = "'Manrope', system-ui, sans-serif";
-Chart.defaults.color = '#aab1c2';
-Chart.defaults.borderColor = '#232a39';
-Chart.defaults.plugins.legend.labels.color = '#aab1c2';
+Chart.defaults.color = '#64748b';
+Chart.defaults.borderColor = '#e8eaf0';
+Chart.defaults.plugins.legend.labels.color = '#475569';
 Chart.defaults.plugins.legend.labels.font = { size: 12 };
 
 if (typeof window !== 'undefined' && !window.__chartPrintHooked) {
   window.__chartPrintHooked = true;
-  window.addEventListener('beforeprint', () => {
-    Chart.defaults.color = '#374151';
-    Chart.defaults.borderColor = '#e5e7eb';
-    Chart.defaults.plugins.legend.labels.color = '#374151';
+  const resyncAll = () => {
     Object.values(Chart.instances || {}).forEach(c => {
-      try {
-        if (c.options.scales) {
-          ['x','y'].forEach(ax => {
-            if (c.options.scales[ax]) {
-              c.options.scales[ax].grid = { ...(c.options.scales[ax].grid||{}), color: 'rgba(0,0,0,0.06)' };
-              c.options.scales[ax].ticks = { ...(c.options.scales[ax].ticks||{}), color: '#6b7280' };
-            }
-          });
-        }
-        c.update('none');
-        c.resize();
-      } catch(e){}
+      try { c.update('none'); c.resize(); } catch(e){}
     });
-  });
-  window.addEventListener('afterprint', () => {
-    Chart.defaults.color = '#aab1c2';
-    Chart.defaults.borderColor = '#232a39';
-    Chart.defaults.plugins.legend.labels.color = '#aab1c2';
-    Object.values(Chart.instances || {}).forEach(c => {
-      try {
-        if (c.options.scales) {
-          ['x','y'].forEach(ax => {
-            if (c.options.scales[ax]) {
-              c.options.scales[ax].grid = { ...(c.options.scales[ax].grid||{}), color: 'rgba(255,255,255,0.05)' };
-              c.options.scales[ax].ticks = { ...(c.options.scales[ax].ticks||{}), color: '#6b7384' };
-            }
-          });
-        }
-        c.update('none');
-        c.resize();
-      } catch(e){}
-    });
-  });
+  };
+  window.addEventListener('beforeprint', resyncAll);
+  window.addEventListener('afterprint', resyncAll);
 }
 
 const SCALE_OPTS = {
-  grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+  grid: { color: 'rgba(15,23,42,0.06)', drawBorder: false },
   border: { display: false },
-  ticks: { color: '#6b7384', font: { size: 11, family: "'JetBrains Mono', monospace" } }
+  ticks: { color: '#94a3b8', font: { size: 11, family: "'JetBrains Mono', monospace" } }
 };
 
 function ChartCanvas({ type, data, options, ariaLabel }) {
@@ -1484,8 +1503,8 @@ function shortLabel(s, n = 18) {
 }
 
 const tooltipStyle = {
-  backgroundColor: '#10141c', borderColor: '#232a39', borderWidth: 1, padding: 10,
-  titleColor: '#e7eaf0', bodyColor: '#aab1c2', cornerRadius: 8, boxPadding: 6,
+  backgroundColor: '#0f172a', borderColor: '#1e293b', borderWidth: 1, padding: 10,
+  titleColor: '#ffffff', bodyColor: '#cbd5e1', cornerRadius: 8, boxPadding: 6,
 };
 
 function DoughnutChart({ buckets, format }) {
@@ -1494,7 +1513,7 @@ function DoughnutChart({ buckets, format }) {
   const colors = buckets.map((_, i) => SC.PALETTE[i % SC.PALETTE.length]);
   const data = {
     labels,
-    datasets: [{ data: values, backgroundColor: colors, borderColor: '#10141c', borderWidth: 3, hoverOffset: 8 }]
+    datasets: [{ data: values, backgroundColor: colors, borderColor: '#ffffff', borderWidth: 3, hoverOffset: 8 }]
   };
   const options = {
     responsive: true, maintainAspectRatio: false, cutout: '62%',
@@ -2451,7 +2470,7 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
               PDF
             </button>
-            <button className="btn sm primary" onClick={onOpenSettings}>
+            <button className="btn sm primary" onClick={onOpenSettings} style={{ background: '#0f172a', color: '#ffffff' }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
               Customize
             </button>
@@ -2491,8 +2510,8 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
             All KPIs are hidden. Open <strong style={{ color: 'var(--text-2)' }}>Customize</strong> to enable some.
           </div>
         )}
-        {config.kpis.filter(k => k.visible).map(k => (
-          <KpiCard key={k.id} kpi={k} primary={filteredPrimary} comparison={filteredComparison} />
+        {config.kpis.filter(k => k.visible).map((k, i) => (
+          <KpiCard key={k.id} kpi={{ ...k, _paletteIndex: i }} primary={filteredPrimary} comparison={filteredComparison} />
         ))}
       </div>
 
@@ -2616,24 +2635,29 @@ function KpiCard({ kpi, primary, comparison }) {
     else if (delta.dir === 'down') deltaClass = 'up';
   }
 
+  const palette = ['sky','lavender','mint','rose','peach','butter'];
+  const pastel = palette[(kpi._paletteIndex ?? 0) % palette.length];
+
   return (
-    <div className="card kpi" style={{ position: 'relative', overflow: 'hidden' }}>
-      <span style={{ position: 'absolute', top: 0, left: 0, width: 22, height: 2, background: kpi.color || 'var(--accent)', borderRadius: '0 0 2px 2px' }} />
+    <div className={`kpi pastel-${pastel}`}>
+      <div className="kpi-top">
+        <div className="kpi-icon">{kpiIcon(kpi)}</div>
+        {delta && (
+          <span className={`delta ${deltaClass}`}>
+            {delta.dir === 'up' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="18 15 12 9 6 15"/></svg>}
+            {delta.dir === 'down' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="6 9 12 15 18 9"/></svg>}
+            {delta.dir === 'flat' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="5" y1="12" x2="19" y2="12"/></svg>}
+            {delta.label}
+          </span>
+        )}
+      </div>
       <div className="kpi-label">{kpi.label}</div>
       <div className="kpi-value">
         {SC.formatNumber(currentValue, kpi.format, kpi.suffix)}
       </div>
       <div className="kpi-foot">
         {delta ? (
-          <>
-            <span className={`delta ${deltaClass}`}>
-              {delta.dir === 'up' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="18 15 12 9 6 15"/></svg>}
-              {delta.dir === 'down' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="6 9 12 15 18 9"/></svg>}
-              {delta.dir === 'flat' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="5" y1="12" x2="19" y2="12"/></svg>}
-              {delta.label}
-            </span>
-            <span className="kpi-prior">vs {SC.formatNumber(priorValue, kpi.format, kpi.suffix)} prior</span>
-          </>
+          <span className="kpi-prior">vs {SC.formatNumber(priorValue, kpi.format, kpi.suffix)} prior</span>
         ) : kpi.kind === 'ratio' ? (
           <span className="kpi-prior">
             {SC.shortenLabel(kpi.numerator)} ÷ {SC.shortenLabel(kpi.denominator)}{kpi.multiplier && kpi.multiplier !== 1 ? ` × ${kpi.multiplier}` : ''}
@@ -2646,6 +2670,20 @@ function KpiCard({ kpi, primary, comparison }) {
       </div>
     </div>
   );
+}
+
+function kpiIcon(kpi) {
+  const l = (kpi.label || '').toLowerCase();
+  const sw = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  if (/spend|cost|budget|sales|revenue/.test(l) && !/cost\s*\/|cpc|cpm/.test(l)) return <svg {...sw}><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>;
+  if (/impression/.test(l)) return <svg {...sw}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>;
+  if (/reach/.test(l)) return <svg {...sw}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>;
+  if (/click|ctr/.test(l)) return <svg {...sw}><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>;
+  if (/engage|engagement rate/.test(l)) return <svg {...sw}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>;
+  if (/conversion|result/.test(l)) return <svg {...sw}><polyline points="20 6 9 17 4 12"/></svg>;
+  if (/cpm|cpc|cost\s*\/|rate|%/.test(l)) return <svg {...sw}><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>;
+  if (/campaign|row|count/.test(l)) return <svg {...sw}><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>;
+  return <svg {...sw}><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-5"/></svg>;
 }
 
 function ChartCard({ chart, primary, comparison, accent }) {
@@ -3290,7 +3328,16 @@ function App() {
       if (!raw) return;
       const p = JSON.parse(raw);
       if (p && p.datasets && p.config) {
-        const ds = p.datasets.map(d => ({ ...d, analysis: SC.analyze({ headers: d.headers, rows: d.rows }) }));
+        const ds = p.datasets.map(d => {
+          const analysis = SC.analyze({ headers: d.headers, rows: d.rows });
+          const tmpl = SC.matchTemplate(analysis);
+          return {
+            ...d, analysis,
+            platform: tmpl ? tmpl.platform : 'other',
+            platformName: tmpl ? tmpl.name : 'Generic CSV',
+            canonical: tmpl && tmpl.canonical ? tmpl.canonical(analysis.headers) : {},
+          };
+        });
         setDatasets(ds);
         if (!p.config.filters) p.config.filters = [];
         setConfig(p.config);
