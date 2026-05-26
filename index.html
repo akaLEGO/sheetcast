@@ -241,6 +241,99 @@
   .agg-pill:hover { color: var(--text-2); }
   .agg-pill.on { background: var(--bg-1); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,0.04); }
 
+  /* Filter bar */
+  .filter-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; margin-bottom: 14px;
+    background: var(--bg-1); border: 1px solid var(--line); border-radius: 12px;
+    flex-wrap: wrap;
+  }
+  .filter-bar .filter-label {
+    font-size: 11px; color: var(--text-3); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .filter-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(90,163,240,0.10); border: 1px solid rgba(90,163,240,0.35);
+    color: #cfe2f8; font-size: 12px; cursor: pointer; white-space: nowrap;
+    transition: all .15s;
+  }
+  .filter-pill:hover { background: rgba(90,163,240,0.16); }
+  .filter-pill .filter-pill-col { font-weight: 700; opacity: 0.8; }
+  .filter-pill .filter-pill-val { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+  .filter-pill .close { display: inline-flex; padding: 2px; border-radius: 4px; opacity: 0.55; }
+  .filter-pill .close:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+  .filter-bar .row-count {
+    margin-left: auto; font-size: 11.5px; color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .filter-editor {
+    margin-bottom: 14px; padding: 16px;
+    background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 12px;
+    animation: filterIn .18s ease-out;
+  }
+  @keyframes filterIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .filter-values-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 4px 12px; max-height: 220px; overflow-y: auto;
+    padding: 8px 0; margin-top: 4px;
+  }
+  .filter-checkbox {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    padding: 4px 6px; border-radius: 6px; font-size: 12.5px;
+    transition: background .1s;
+  }
+  .filter-checkbox:hover { background: var(--bg-2); }
+  .filter-checkbox input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .filter-checkbox span {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    color: var(--text-2);
+  }
+  .filter-checkbox input:checked ~ span { color: var(--text); font-weight: 500; }
+
+  /* Insight cards */
+  .insights-grid {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    margin-bottom: 4px;
+  }
+  .insight-card {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 16px; border-radius: 12px;
+    background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    border: 1px solid var(--line);
+    transition: border-color .15s;
+  }
+  .insight-card:hover { border-color: var(--line-2); }
+  .insight-icon {
+    flex: none; width: 32px; height: 32px; border-radius: 8px;
+    display: grid; place-items: center;
+    background: var(--bg-3); color: var(--text-2);
+  }
+  .insight-card.up .insight-icon { background: rgba(74,222,128,0.16); color: #4ade80; }
+  .insight-card.down .insight-icon { background: rgba(240,107,107,0.16); color: #f06b6b; }
+  .insight-card.warn .insight-icon { background: rgba(240,147,77,0.16); color: #f0934d; }
+  .insight-card.info .insight-icon { background: rgba(90,163,240,0.16); color: #5aa3f0; }
+  .insight-card.gold .insight-icon { background: var(--accent-soft); color: var(--accent); }
+  .insight-title {
+    font-size: 12px; font-weight: 700; color: var(--text);
+    letter-spacing: -0.005em; margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .insight-body {
+    font-size: 13px; color: var(--text-2); line-height: 1.5;
+  }
+  .insight-body strong { color: var(--text); font-weight: 600; }
+  @media print {
+    .filter-editor, .filter-pill .close, .filter-bar .btn { display: none !important; }
+    .filter-bar { background: #fafafa !important; border: 1px solid #e5e7eb !important; }
+    .filter-pill { background: #eff6ff !important; border: 1px solid #93c5fd !important; color: #1e40af !important; }
+    .insight-card { background: #ffffff !important; border: 1px solid #e5e7eb !important; box-shadow: none !important; page-break-inside: avoid; }
+    .insight-title, .insight-body { color: #111827 !important; }
+    .insight-body { color: #374151 !important; }
+  }
+
   /* Empty + footer */
   .footer-tip { margin-top: 36px; text-align: center; font-size: 12px; color: var(--text-3); }
 
@@ -570,7 +663,163 @@ const SC = {
       updated: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       kpis,
       charts,
+      filters: [],
     };
+  },
+
+  applyFilters(rows, filters) {
+    if (!filters || filters.length === 0) return rows;
+    return rows.filter(row => filters.every(f => {
+      if (!f.values || f.values.length === 0) return true;
+      let v = row[f.column];
+      if (v === null || v === undefined) return false;
+      if (f.mode === 'prefix' && typeof v === 'string' && v.includes('_')) {
+        v = v.split('_')[0];
+      }
+      return f.values.includes(String(v));
+    }));
+  },
+
+  distinctValues(rows, column, mode) {
+    const counts = new Map();
+    for (const r of rows) {
+      let v = r[column];
+      if (v === null || v === undefined || v === '') continue;
+      if (mode === 'prefix' && typeof v === 'string' && v.includes('_')) v = v.split('_')[0];
+      const k = String(v);
+      counts.set(k, (counts.get(k) || 0) + 1);
+    }
+    return [...counts.entries()].sort((a,b) => b[1] - a[1]).map(([v]) => v);
+  },
+
+  generateInsights({ rows, columns, comparisonRows }) {
+    const insights = [];
+    if (!rows || rows.length === 0) return insights;
+
+    const numCols = columns.filter(c => c.type === 'number' && c.sum > 0);
+    const ranked = numCols.map(c => {
+      let sum = 0;
+      for (const r of rows) {
+        const n = SC.toNumber(r[c.key]);
+        if (!isNaN(n)) sum += n;
+      }
+      return { col: c, sum };
+    }).filter(x => x.sum > 0).sort((a,b) => b.sum - a.sum);
+    const topNum = ranked[0] ? ranked[0].col : null;
+
+    const strCols = columns.filter(c => c.type === 'string' && c.uniqueCount > 1);
+    const longTextCol = strCols.find(c => c.uniqueCount >= rows.length * 0.6) || strCols[0];
+
+    // 1. Top performer
+    if (longTextCol && topNum) {
+      const buckets = SC.aggregate(rows, longTextCol.key, topNum.key, 'sum', { topN: 999 });
+      if (buckets.length > 0 && buckets[0].value > 0) {
+        const top = buckets[0];
+        const total = buckets.reduce((s, b) => s + b.value, 0);
+        const pct = total > 0 ? (top.value / total) * 100 : 0;
+        const fmt = SC.detectFormat(topNum.key);
+        insights.push({
+          kind: 'top', accent: 'gold',
+          title: `Top ${SC.shortenLabel(longTextCol.key).toLowerCase()}`,
+          parts: [
+            { text: top.key, bold: true },
+            { text: ` drove ` },
+            { text: SC.formatNumber(top.value, fmt), bold: true },
+            { text: ` ${SC.shortenLabel(topNum.key).toLowerCase()} — ${pct.toFixed(0)}% of total` }
+          ]
+        });
+      }
+    }
+
+    // 2. Concentration
+    if (longTextCol && topNum) {
+      const buckets = SC.aggregate(rows, longTextCol.key, topNum.key, 'sum', { topN: 999 });
+      if (buckets.length >= 4) {
+        const top3 = buckets.slice(0, 3).reduce((s, b) => s + b.value, 0);
+        const total = buckets.reduce((s, b) => s + b.value, 0);
+        const pct = total > 0 ? (top3 / total) * 100 : 0;
+        insights.push({
+          kind: 'concentration', accent: pct >= 70 ? 'warn' : 'info',
+          title: 'Concentration',
+          parts: [
+            { text: `Top 3 of ${buckets.length} ` },
+            { text: SC.shortenLabel(longTextCol.key).toLowerCase() + 's', bold: false },
+            { text: ` account for ` },
+            { text: `${pct.toFixed(0)}%`, bold: true },
+            { text: ` of ${SC.shortenLabel(topNum.key).toLowerCase()}` }
+          ]
+        });
+      }
+    }
+
+    // 3. MoM trend (if comparison)
+    if (comparisonRows && comparisonRows.length > 0 && topNum) {
+      const cur = SC._aggColumn(rows, topNum.key, 'sum');
+      const prior = SC._aggColumn(comparisonRows, topNum.key, 'sum');
+      if (prior > 0) {
+        const delta = ((cur - prior) / prior) * 100;
+        const dir = delta > 0 ? 'up' : 'down';
+        const arrow = delta > 0 ? '↑' : '↓';
+        const fmt = SC.detectFormat(topNum.key);
+        insights.push({
+          kind: 'trend', accent: Math.abs(delta) < 5 ? 'info' : (delta > 0 ? 'up' : 'down'),
+          title: `${SC.shortenLabel(topNum.key)} trend`,
+          parts: [
+            { text: `${arrow} ${Math.abs(delta).toFixed(1)}%`, bold: true },
+            { text: ` vs prior — now ` },
+            { text: SC.formatNumber(cur, fmt), bold: true },
+            { text: ` (was ${SC.formatNumber(prior, fmt)})` }
+          ]
+        });
+      }
+    }
+
+    // 4. Outlier (cost-per column with biggest variance)
+    const costCol = columns.find(c => c.type === 'number' && /cost.*per|per.*cost|cpc|cpm/i.test(c.key));
+    if (costCol && longTextCol) {
+      const valid = rows.map(r => ({ row: r, val: SC.toNumber(r[costCol.key]) }))
+        .filter(x => !isNaN(x.val) && x.val > 0);
+      if (valid.length >= 4) {
+        const sorted = [...valid].sort((a,b) => a.val - b.val);
+        const median = sorted[Math.floor(sorted.length / 2)].val;
+        const worst = sorted[sorted.length - 1];
+        const ratio = worst.val / median;
+        if (ratio >= 2 && median > 0) {
+          const fmt = SC.detectFormat(costCol.key);
+          insights.push({
+            kind: 'outlier', accent: 'down',
+            title: 'Outlier',
+            parts: [
+              { text: String(worst.row[longTextCol.key] || ''), bold: true },
+              { text: `'s ${SC.shortenLabel(costCol.key).toLowerCase()} is ` },
+              { text: `${ratio.toFixed(1)}× median`, bold: true },
+              { text: ` (${SC.formatNumber(worst.val, fmt)} vs ${SC.formatNumber(median, fmt)})` }
+            ]
+          });
+        }
+      }
+    }
+
+    // 5. Best efficiency
+    if (costCol && longTextCol) {
+      const valid = rows.map(r => ({ row: r, val: SC.toNumber(r[costCol.key]) }))
+        .filter(x => !isNaN(x.val) && x.val > 0);
+      if (valid.length >= 3) {
+        const best = valid.sort((a,b) => a.val - b.val)[0];
+        const fmt = SC.detectFormat(costCol.key);
+        insights.push({
+          kind: 'efficient', accent: 'up',
+          title: 'Best efficiency',
+          parts: [
+            { text: String(best.row[longTextCol.key] || ''), bold: true },
+            { text: ` achieved the sheet's lowest ${SC.shortenLabel(costCol.key).toLowerCase()} at ` },
+            { text: SC.formatNumber(best.val, fmt), bold: true }
+          ]
+        });
+      }
+    }
+
+    return insights.slice(0, 4);
   },
 
   titleFromFileName(name) {
@@ -1672,6 +1921,24 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
   const comparison = datasets[1] || null;
   const others = datasets.slice(2);
 
+  const filters = config.filters || [];
+  const setFilters = (next) => setConfig({ ...config, filters: next });
+
+  const filteredPrimary = React.useMemo(() => ({
+    ...primary,
+    rows: SC.applyFilters(primary.rows, filters)
+  }), [primary, filters]);
+  const filteredComparison = React.useMemo(() => {
+    if (!comparison) return null;
+    return { ...comparison, rows: SC.applyFilters(comparison.rows, filters) };
+  }, [comparison, filters]);
+
+  const insights = React.useMemo(() => SC.generateInsights({
+    rows: filteredPrimary.rows,
+    columns: primary.analysis.columns,
+    comparisonRows: filteredComparison ? filteredComparison.rows : null
+  }), [filteredPrimary.rows, primary.analysis.columns, filteredComparison]);
+
   const handlePrint = () => {
     document.body.classList.add('preparing-print');
     setTimeout(() => {
@@ -1734,6 +2001,15 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
         onRename={onRenameDataset}
       />
 
+      <FilterBar
+        filters={filters}
+        setFilters={setFilters}
+        columns={primary.analysis.columns}
+        rows={primary.rows}
+        totalCount={primary.rows.length}
+        shownCount={filteredPrimary.rows.length}
+      />
+
       <div className="kpi-grid">
         {config.kpis.filter(k => k.visible).length === 0 && (
           <div className="card" style={{ padding: 24, gridColumn: '1 / -1', textAlign: 'center', color: 'var(--text-3)' }}>
@@ -1741,9 +2017,16 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
           </div>
         )}
         {config.kpis.filter(k => k.visible).map(k => (
-          <KpiCard key={k.id} kpi={k} primary={primary} comparison={comparison} />
+          <KpiCard key={k.id} kpi={k} primary={filteredPrimary} comparison={filteredComparison} />
         ))}
       </div>
+
+      {insights.length > 0 && (
+        <>
+          <div className="section-label">Insights</div>
+          <InsightCards insights={insights} />
+        </>
+      )}
 
       {config.charts.filter(c => c.visible).length === 0 ? (
         <div className="card" style={{ padding: 24, marginTop: 26, textAlign: 'center', color: 'var(--text-3)' }}>
@@ -1754,14 +2037,21 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
           <div className="section-label">Breakdowns</div>
           <div className="chart-grid">
             {config.charts.filter(c => c.visible).map(c => (
-              <ChartCard key={c.id} chart={c} primary={primary} comparison={comparison} accent={config.accent} />
+              <ChartCard key={c.id} chart={c} primary={filteredPrimary} comparison={filteredComparison} accent={config.accent} />
             ))}
           </div>
         </>
       )}
 
-      <div className="section-label">Source data — {primary.label}</div>
-      <DataPreview analysis={primary.analysis} />
+      <div className="section-label">
+        Source data — {primary.label}
+        {filters.length > 0 && (
+          <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: 'var(--text-3)' }}>
+            (showing {filteredPrimary.rows.length} of {primary.rows.length})
+          </span>
+        )}
+      </div>
+      <DataPreview rows={filteredPrimary.rows} headers={primary.analysis.headers} />
 
       <div className="print-footer">
         <span>SheetCast · Generated from {primary.fileName}{comparison ? ` & ${comparison.fileName}` : ''}</span>
@@ -1928,24 +2218,27 @@ function ChartCard({ chart, primary, comparison, accent }) {
   );
 }
 
-function DataPreview({ analysis }) {
+function DataPreview({ rows, headers }) {
   const [expanded, setExpanded] = React.useState(false);
-  const rows = expanded ? analysis.rows : analysis.rows.slice(0, 6);
+  const shown = expanded ? rows : rows.slice(0, 6);
   return (
     <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 12.5 }}>
           <thead>
             <tr>
-              {analysis.headers.map(h => (
+              {headers.map(h => (
                 <th key={h} style={{ textAlign: 'left', padding: '12px 14px', borderBottom: '1px solid var(--line)', color: 'var(--text-3)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', whiteSpace: 'nowrap', background: 'var(--bg-2)' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
+            {shown.length === 0 && (
+              <tr><td colSpan={headers.length} style={{ padding: 24, textAlign: 'center', color: 'var(--text-3)' }}>No rows match the current filters.</td></tr>
+            )}
+            {shown.map((r, i) => (
               <tr key={i}>
-                {analysis.headers.map(h => (
+                {headers.map(h => (
                   <td key={h} style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)', color: 'var(--text-2)', whiteSpace: 'nowrap', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {String(r[h] || '')}
                   </td>
@@ -1955,10 +2248,10 @@ function DataPreview({ analysis }) {
           </tbody>
         </table>
       </div>
-      {analysis.rows.length > 6 && (
+      {rows.length > 6 && (
         <div style={{ padding: 12, textAlign: 'center', borderTop: '1px solid var(--line)' }}>
           <button className="btn sm ghost" onClick={() => setExpanded(!expanded)}>
-            {expanded ? 'Collapse' : `Show all ${analysis.rows.length} rows`}
+            {expanded ? 'Collapse' : `Show all ${rows.length} rows`}
           </button>
         </div>
       )}
@@ -1966,7 +2259,166 @@ function DataPreview({ analysis }) {
   );
 }
 
-Object.assign(window, { Dashboard });
+// --- Filter bar ---
+function FilterBar({ filters, setFilters, columns, rows, totalCount, shownCount }) {
+  const [editingId, setEditingId] = React.useState(null);
+  const filterable = columns.filter(c => (c.type === 'string' || c.type === 'date') && c.uniqueCount > 1);
+
+  if (filterable.length === 0 && filters.length === 0) return null;
+
+  const upsert = (filter) => {
+    if (filter.id && filters.find(f => f.id === filter.id)) {
+      setFilters(filters.map(f => f.id === filter.id ? filter : f));
+    } else {
+      setFilters([...filters, { ...filter, id: SC.uid() }]);
+    }
+    setEditingId(null);
+  };
+  const remove = (id) => setFilters(filters.filter(f => f.id !== id));
+  const editing = editingId === 'new' ? null : (editingId ? filters.find(f => f.id === editingId) : undefined);
+
+  return (
+    <>
+      <div className="filter-bar">
+        <span className="filter-label">Filters</span>
+        {filters.length === 0 && (
+          <span style={{ fontSize: 12, color: 'var(--text-3)' }}>None — slice your data by any column.</span>
+        )}
+        {filters.map(f => (
+          <FilterPill key={f.id} f={f} onClick={() => setEditingId(f.id)} onRemove={() => remove(f.id)} />
+        ))}
+        <button className="btn sm" onClick={() => setEditingId('new')} disabled={filterable.length === 0}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Filter
+        </button>
+        {filters.length > 0 && (
+          <button className="btn sm ghost" onClick={() => setFilters([])}>Clear</button>
+        )}
+        <span className="row-count">{shownCount} / {totalCount} rows</span>
+      </div>
+      {editingId !== null && (
+        <FilterEditor
+          key={editingId}
+          filter={editing}
+          allColumns={columns}
+          filterableColumns={filterable}
+          rows={rows}
+          onSave={upsert}
+          onCancel={() => setEditingId(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function FilterPill({ f, onClick, onRemove }) {
+  const valuesLabel = f.values.length === 0 ? '(none)'
+    : f.values.length === 1 ? f.values[0]
+    : f.values.length === 2 ? f.values.join(', ')
+    : `${f.values[0]} +${f.values.length - 1}`;
+  return (
+    <span className="filter-pill" onClick={onClick} title="Click to edit">
+      <span className="filter-pill-col">{SC.shortenLabel(f.column)}{f.mode === 'prefix' ? ' [prefix]' : ''}:</span>
+      <span className="filter-pill-val">{valuesLabel}</span>
+      <span className="close" onClick={(e) => { e.stopPropagation(); onRemove(); }} title="Remove">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </span>
+    </span>
+  );
+}
+
+function FilterEditor({ filter, allColumns, filterableColumns, rows, onSave, onCancel }) {
+  const initial = filter || { column: filterableColumns[0].key, mode: 'full', values: [] };
+  const [column, setColumn] = React.useState(initial.column);
+  const [mode, setMode] = React.useState(initial.mode || 'full');
+  const [values, setValues] = React.useState(initial.values || []);
+
+  const col = allColumns.find(c => c.key === column);
+  const canPrefix = col && col.topValues && col.topValues.some(([v]) => typeof v === 'string' && v.includes('_'));
+
+  const distinctVals = React.useMemo(() => SC.distinctValues(rows, column, mode), [rows, column, mode]);
+
+  const toggle = (v) => {
+    setValues(values.includes(v) ? values.filter(x => x !== v) : [...values, v]);
+  };
+
+  return (
+    <div className="filter-editor">
+      <div style={{ display: 'grid', gridTemplateColumns: canPrefix ? '2fr 1fr' : '1fr', gap: 10, marginBottom: 8 }}>
+        <div>
+          <label className="label">Column</label>
+          <select className="select" value={column} onChange={(e) => { setColumn(e.target.value); setValues([]); setMode('full'); }}>
+            {filterableColumns.map(c => <option key={c.key} value={c.key}>{c.key} ({c.uniqueCount} values)</option>)}
+          </select>
+        </div>
+        {canPrefix && (
+          <div>
+            <label className="label">Match</label>
+            <select className="select" value={mode} onChange={(e) => { setMode(e.target.value); setValues([]); }}>
+              <option value="full">Full value</option>
+              <option value="prefix">Prefix before "_"</option>
+            </select>
+          </div>
+        )}
+      </div>
+      <label className="label">Keep rows where value is one of</label>
+      <div className="filter-values-grid">
+        {distinctVals.length === 0 && <div style={{ color: 'var(--text-3)', fontSize: 12.5 }}>No values</div>}
+        {distinctVals.map(v => (
+          <label key={v} className="filter-checkbox">
+            <input type="checkbox" checked={values.includes(v)} onChange={() => toggle(v)} />
+            <span title={v}>{v}</span>
+          </label>
+        ))}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button className="btn sm ghost" onClick={() => setValues(distinctVals)}>Select all</button>
+          <button className="btn sm ghost" onClick={() => setValues([])}>Clear</button>
+        </div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button className="btn sm ghost" onClick={onCancel}>Cancel</button>
+          <button className="btn sm primary" onClick={() => onSave({ ...(filter || {}), column, mode, values })} disabled={values.length === 0}>
+            Apply filter
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- Insight cards ---
+function InsightCards({ insights }) {
+  return (
+    <div className="insights-grid">
+      {insights.map((ins, i) => (
+        <div key={i} className={`insight-card ${ins.accent || 'info'}`}>
+          <div className="insight-icon">{insightIcon(ins.kind)}</div>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className="insight-title">{ins.title}</div>
+            <div className="insight-body">
+              {(ins.parts || []).map((p, j) => p.bold ? <strong key={j}>{p.text}</strong> : <span key={j}>{p.text}</span>)}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function insightIcon(kind) {
+  const sw = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  switch (kind) {
+    case 'top': return <svg {...sw}><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>;
+    case 'concentration': return <svg {...sw}><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>;
+    case 'trend': return <svg {...sw}><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>;
+    case 'outlier': return <svg {...sw}><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>;
+    case 'efficient': return <svg {...sw}><polyline points="20 6 9 17 4 12"/></svg>;
+    default: return <svg {...sw}><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
+  }
+}
+
+Object.assign(window, { Dashboard, FilterBar, FilterPill, FilterEditor, InsightCards });
 </script>
 
 <!-- ============== app.jsx ============== -->
@@ -2025,6 +2477,7 @@ function App() {
       if (p && p.datasets && p.config) {
         const ds = p.datasets.map(d => ({ ...d, analysis: SC.analyze({ headers: d.headers, rows: d.rows }) }));
         setDatasets(ds);
+        if (!p.config.filters) p.config.filters = [];
         setConfig(p.config);
         setView('dashboard');
       }
