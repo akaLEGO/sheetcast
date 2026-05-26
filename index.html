@@ -300,6 +300,28 @@
   .editable:hover { background: var(--bg-2); }
   .editable:focus { background: var(--bg-2); outline: 1px solid var(--accent); }
 
+  /* contentEditable affordance — applied to every text the user can type into */
+  [contenteditable="true"] {
+    cursor: text;
+    border-radius: 4px;
+    transition: background .12s ease, outline-color .12s ease;
+    outline: 1px dashed transparent;
+    outline-offset: 2px;
+  }
+  [contenteditable="true"]:hover {
+    outline-color: rgba(99,102,241,0.30);
+    background: rgba(99,102,241,0.03);
+  }
+  [contenteditable="true"]:focus {
+    outline: 2px solid rgba(99,102,241,0.55);
+    background: rgba(99,102,241,0.06);
+  }
+  @media print {
+    [contenteditable="true"] {
+      outline: none !important; background: transparent !important; cursor: default !important;
+    }
+  }
+
   /* Metric Picker */
   .metric-row {
     display: flex; align-items: center; gap: 10px;
@@ -529,7 +551,7 @@
 
     /* Hide chrome */
     .topbar, .panel, .panel-backdrop, .dash-header-right, .footer-tip,
-    .dataset-pill .close, .sample-link,
+    .dataset-pill .close, .sample-link, .edit-hint,
     .upload-wrap { display: none !important; }
     .dataset-bar .btn { display: none !important; }
 
@@ -1444,6 +1466,17 @@ Use **bold** for metric values and campaign names. Total under 250 words. Do not
     const sign = pct >= 0 ? '+' : '';
     return { dir, label: sign + pct.toFixed(1) + '%', pct };
   },
+};
+
+// Spread {...SC.editable} on any element you want to be typeable inline.
+// Enter blurs (commits the edit). Edits live in the DOM — they survive
+// re-renders that don't touch the same element, and are preserved when
+// printing to PDF.
+SC.editable = {
+  contentEditable: true,
+  suppressContentEditableWarning: true,
+  spellCheck: false,
+  onKeyDown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }
 };
 
 window.SC = SC;
@@ -2478,6 +2511,11 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
         </div>
       </div>
 
+      <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }} className="edit-hint">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        Click any number, label, or text to edit — even the Insights and AI Brief. Press Enter to save.
+      </div>
+
       <DatasetBar
         primary={primary}
         comparison={comparison}
@@ -2499,7 +2537,7 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
 
       {showChannelMix && (
         <>
-          <div className="section-label">Channel Mix</div>
+          <div className="section-label"><span {...SC.editable}>Channel Mix</span></div>
           <ChannelMix datasets={datasets} filters={filters} />
         </>
       )}
@@ -2517,12 +2555,12 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
 
       {insights.length > 0 && (
         <>
-          <div className="section-label">Insights</div>
+          <div className="section-label"><span {...SC.editable}>Insights</span></div>
           <InsightCards insights={insights} />
         </>
       )}
 
-      <div className="section-label">Analyst's Brief</div>
+      <div className="section-label"><span {...SC.editable}>Analyst's Brief</span></div>
       <AIAnalyst
         primary={filteredPrimary}
         comparison={filteredComparison}
@@ -2536,7 +2574,7 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
         </div>
       ) : (
         <>
-          <div className="section-label">Breakdowns</div>
+          <div className="section-label"><span {...SC.editable}>Breakdowns</span></div>
           <div className="chart-grid">
             {config.charts.filter(c => c.visible).map(c => (
               <ChartCard key={c.id} chart={c} primary={filteredPrimary} comparison={filteredComparison} accent={config.accent} />
@@ -2546,9 +2584,9 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
       )}
 
       <div className="section-label">
-        Source data — {primary.label}
+        <span {...SC.editable}>Source data — {primary.label}</span>
         {filters.length > 0 && (
-          <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: 'var(--text-3)' }}>
+          <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: 'var(--text-3)' }} {...SC.editable}>
             (showing {filteredPrimary.rows.length} of {primary.rows.length})
           </span>
         )}
@@ -2570,7 +2608,7 @@ function DatasetBar({ primary, comparison, others, onAdd, onRemove, onSwap, onRe
       <DatasetPill ds={primary} role="primary" onRemove={() => onRemove(primary.id)} onRename={(v) => onRename(primary.id, v)} />
       {comparison && (
         <>
-          <span className="vs">vs</span>
+          <span className="vs" {...SC.editable}>vs</span>
           <DatasetPill ds={comparison} role="compare" onRemove={() => onRemove(comparison.id)} onRename={(v) => onRename(comparison.id, v)} />
           <button className="btn sm ghost" onClick={() => onSwap(0, 1)} title="Swap which is primary">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
@@ -2647,25 +2685,25 @@ function KpiCard({ kpi, primary, comparison }) {
             {delta.dir === 'up' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="18 15 12 9 6 15"/></svg>}
             {delta.dir === 'down' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="6 9 12 15 18 9"/></svg>}
             {delta.dir === 'flat' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="5" y1="12" x2="19" y2="12"/></svg>}
-            {delta.label}
+            <span {...SC.editable}>{delta.label}</span>
           </span>
         )}
       </div>
-      <div className="kpi-label">{kpi.label}</div>
-      <div className="kpi-value">
+      <div className="kpi-label" {...SC.editable}>{kpi.label}</div>
+      <div className="kpi-value" {...SC.editable}>
         {SC.formatNumber(currentValue, kpi.format, kpi.suffix)}
       </div>
       <div className="kpi-foot">
         {delta ? (
-          <span className="kpi-prior">vs {SC.formatNumber(priorValue, kpi.format, kpi.suffix)} prior</span>
+          <span className="kpi-prior" {...SC.editable}>vs {SC.formatNumber(priorValue, kpi.format, kpi.suffix)} prior</span>
         ) : kpi.kind === 'ratio' ? (
-          <span className="kpi-prior">
+          <span className="kpi-prior" {...SC.editable}>
             {SC.shortenLabel(kpi.numerator)} ÷ {SC.shortenLabel(kpi.denominator)}{kpi.multiplier && kpi.multiplier !== 1 ? ` × ${kpi.multiplier}` : ''}
           </span>
         ) : kpi.column === '__count__' || kpi.kind === 'count' ? (
-          <span className="kpi-prior">{primary.label}</span>
+          <span className="kpi-prior" {...SC.editable}>{primary.label}</span>
         ) : (
-          <span className="kpi-prior">{kpi.agg} · {primary.label}</span>
+          <span className="kpi-prior" {...SC.editable}>{kpi.agg} · {primary.label}</span>
         )}
       </div>
     </div>
@@ -2716,22 +2754,22 @@ function ChartCard({ chart, primary, comparison, accent }) {
     <div className={`card chart-card ${wide ? 'wide' : ''}`}>
       <div className="chart-head">
         <div>
-          <div className="chart-title">{chart.title}</div>
-          {noteText && <div className="chart-note" style={{ marginTop: 4 }}>{noteText}</div>}
+          <div className="chart-title" {...SC.editable}>{chart.title}</div>
+          {noteText && <div className="chart-note" style={{ marginTop: 4 }} {...SC.editable}>{noteText}</div>}
         </div>
         {hasComparison ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: SC.COMP_PALETTE[0] }}></span>
-              <span style={{ color: 'var(--text-2)' }}>{primary.label}</span>
+              <span style={{ color: 'var(--text-2)' }} {...SC.editable}>{primary.label}</span>
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: SC.COMP_PALETTE[1] }}></span>
-              <span style={{ color: 'var(--text-2)' }}>{comparison.label}</span>
+              <span style={{ color: 'var(--text-2)' }} {...SC.editable}>{comparison.label}</span>
             </span>
           </div>
         ) : (
-          <div className="chart-note">{buckets.length} groups</div>
+          <div className="chart-note" {...SC.editable}>{buckets.length} groups</div>
         )}
       </div>
       <div className="chart-body">
@@ -2753,7 +2791,7 @@ function DataPreview({ rows, headers }) {
           <thead>
             <tr>
               {headers.map(h => (
-                <th key={h} style={{ textAlign: 'left', padding: '12px 14px', borderBottom: '1px solid var(--line)', color: 'var(--text-3)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', whiteSpace: 'nowrap', background: 'var(--bg-2)' }}>{h}</th>
+                <th key={h} style={{ textAlign: 'left', padding: '12px 14px', borderBottom: '1px solid var(--line)', color: 'var(--text-3)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', whiteSpace: 'nowrap', background: 'var(--bg-2)' }} {...SC.editable}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -2764,7 +2802,7 @@ function DataPreview({ rows, headers }) {
             {shown.map((r, i) => (
               <tr key={i}>
                 {headers.map(h => (
-                  <td key={h} style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)', color: 'var(--text-2)', whiteSpace: 'nowrap', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <td key={h} style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)', color: 'var(--text-2)', whiteSpace: 'nowrap', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis' }} {...SC.editable}>
                     {String(r[h] || '')}
                   </td>
                 ))}
@@ -2819,7 +2857,7 @@ function FilterBar({ filters, setFilters, columns, rows, totalCount, shownCount 
         {filters.length > 0 && (
           <button className="btn sm ghost" onClick={() => setFilters([])}>Clear</button>
         )}
-        <span className="row-count">{shownCount} / {totalCount} rows</span>
+        <span className="row-count" {...SC.editable}>{shownCount} / {totalCount} rows</span>
       </div>
       {editingId !== null && (
         <FilterEditor
@@ -2996,19 +3034,21 @@ function FilterEditor({ filter, allColumns, filterableColumns, rows, onSave, onC
 
 // --- Insight cards ---
 function InsightCards({ insights }) {
+  const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   return (
     <div className="insights-grid">
-      {insights.map((ins, i) => (
-        <div key={i} className={`insight-card ${ins.accent || 'info'}`}>
-          <div className="insight-icon">{insightIcon(ins.kind)}</div>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div className="insight-title">{ins.title}</div>
-            <div className="insight-body">
-              {(ins.parts || []).map((p, j) => p.bold ? <strong key={j}>{p.text}</strong> : <span key={j}>{p.text}</span>)}
+      {insights.map((ins, i) => {
+        const html = (ins.parts || []).map(p => p.bold ? `<strong>${esc(p.text)}</strong>` : esc(p.text)).join('');
+        return (
+          <div key={i} className={`insight-card ${ins.accent || 'info'}`}>
+            <div className="insight-icon">{insightIcon(ins.kind)}</div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="insight-title" {...SC.editable}>{ins.title}</div>
+              <div className="insight-body" {...SC.editable} dangerouslySetInnerHTML={{ __html: html }} />
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -3052,14 +3092,14 @@ function ChannelMix({ datasets, filters }) {
         <div key={g.platform} className={`channel-card platform-${g.platform}`} style={{ color: g.color }}>
           <div className="channel-name">
             <span className={`platform-dot platform-${g.platform}`} />
-            <span style={{ color: 'var(--text)' }}>{g.name}</span>
+            <span style={{ color: 'var(--text)' }} {...SC.editable}>{g.name}</span>
           </div>
-          <div className="channel-meta">{g.rowCount} rows · {g.fileCount} file{g.fileCount > 1 ? 's' : ''}</div>
+          <div className="channel-meta" {...SC.editable}>{g.rowCount} rows · {g.fileCount} file{g.fileCount > 1 ? 's' : ''}</div>
           <div className="channel-metrics">
-            {g.spend > 0 && <div className="cm-cell"><div className="lbl">Spend</div><div className="val">{SC.formatNumber(g.spend, 'currency')}</div></div>}
-            {g.impressions > 0 && <div className="cm-cell"><div className="lbl">Impr.</div><div className="val">{SC.formatNumber(g.impressions, 'int')}</div></div>}
-            {g.clicks > 0 && <div className="cm-cell"><div className="lbl">Clicks</div><div className="val">{SC.formatNumber(g.clicks, 'int')}</div></div>}
-            {g.conversions > 0 && <div className="cm-cell"><div className="lbl">Conv.</div><div className="val">{SC.formatNumber(g.conversions, 'int')}</div></div>}
+            {g.spend > 0 && <div className="cm-cell"><div className="lbl" {...SC.editable}>Spend</div><div className="val" {...SC.editable}>{SC.formatNumber(g.spend, 'currency')}</div></div>}
+            {g.impressions > 0 && <div className="cm-cell"><div className="lbl" {...SC.editable}>Impr.</div><div className="val" {...SC.editable}>{SC.formatNumber(g.impressions, 'int')}</div></div>}
+            {g.clicks > 0 && <div className="cm-cell"><div className="lbl" {...SC.editable}>Clicks</div><div className="val" {...SC.editable}>{SC.formatNumber(g.clicks, 'int')}</div></div>}
+            {g.conversions > 0 && <div className="cm-cell"><div className="lbl" {...SC.editable}>Conv.</div><div className="val" {...SC.editable}>{SC.formatNumber(g.conversions, 'int')}</div></div>}
           </div>
           {totalSpend > 0 && g.spend > 0 && (
             <div className="channel-share-bar"><div style={{ width: `${(g.spend / totalSpend) * 100}%` }} /></div>
@@ -3234,13 +3274,13 @@ function AIAnalyst({ primary, comparison, insights, config }) {
 
       {brief && (
         <div className="ai-brief">
-          <div dangerouslySetInnerHTML={{ __html: SC.renderAnalystMarkdown(brief) }} />
+          <div {...SC.editable} dangerouslySetInnerHTML={{ __html: SC.renderAnalystMarkdown(brief) }} />
           {loading && <span className="ai-cursor" />}
         </div>
       )}
 
       {!brief && !loading && !error && (
-        <div className="ai-empty">
+        <div className="ai-empty" {...SC.editable}>
           {apiKey
             ? "Click Generate to get a written brief — executive summary, what's working, what to fix, and 3 recommended actions — written by Claude using this dashboard's data."
             : 'Add your Anthropic API key to unlock written analysis. Your key stays in your browser.'}
