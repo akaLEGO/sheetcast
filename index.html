@@ -670,6 +670,15 @@ const SC = {
   applyFilters(rows, filters) {
     if (!filters || filters.length === 0) return rows;
     return rows.filter(row => filters.every(f => {
+      if (f.mode === 'date-range') {
+        const raw = row[f.column];
+        if (!raw) return false;
+        const d = new Date(raw);
+        if (isNaN(d)) return false;
+        if (f.start && d < new Date(f.start)) return false;
+        if (f.end && d > new Date(f.end + 'T23:59:59')) return false;
+        return true;
+      }
       if (!f.values || f.values.length === 0) return true;
       let v = row[f.column];
       if (v === null || v === undefined) return false;
@@ -678,6 +687,79 @@ const SC = {
       }
       return f.values.includes(String(v));
     }));
+  },
+
+  // ---------- Templates ----------
+  templates: [
+    {
+      id: 'meta-ads',
+      name: 'Meta Ads',
+      detect(headers) {
+        const has = (re) => headers.some(h => re.test(h));
+        const required = has(/campaign name/i) && has(/impressions/i);
+        const supporting = has(/amount.*spent/i) || has(/reach/i) || has(/post.*engagement/i) || has(/reporting starts/i);
+        return required && supporting;
+      },
+      build(analysis, fileName) {
+        const find = (re) => {
+          const c = analysis.columns.find(c => re.test(c.key));
+          return c ? c.key : null;
+        };
+        const spend = find(/amount.*spent/i);
+        const impressions = find(/^impressions$/i) || find(/impressions/i);
+        const reach = find(/^reach$/i);
+        const engagements = find(/post.*engagement/i);
+        const results = find(/^results$/i);
+        const costPerResult = find(/cost per result/i);
+        const campaignName = find(/campaign name/i);
+        const delivery = find(/campaign delivery/i);
+
+        const palette = SC.PALETTE;
+        let p = 0;
+        const nextColor = () => palette[(p++) % palette.length];
+
+        const kpis = [];
+        kpis.push({ id: SC.uid(), kind: 'count', label: 'Campaigns', column: '__count__', agg: 'count', format: 'int', color: '#e2b65a', visible: true, showDelta: true });
+        if (spend)        kpis.push({ id: SC.uid(), kind: 'agg', label: 'Spend', column: spend, agg: 'sum', format: 'currency', color: '#f0934d', visible: true, showDelta: true });
+        if (impressions)  kpis.push({ id: SC.uid(), kind: 'agg', label: 'Impressions', column: impressions, agg: 'sum', format: 'int', color: '#5aa3f0', visible: true, showDelta: true });
+        if (reach)        kpis.push({ id: SC.uid(), kind: 'agg', label: 'Reach', column: reach, agg: 'sum', format: 'int', color: '#4ade80', visible: true, showDelta: true });
+        if (engagements)  kpis.push({ id: SC.uid(), kind: 'agg', label: 'Engagements', column: engagements, agg: 'sum', format: 'int', color: '#b07ef0', visible: true, showDelta: true });
+        if (results)      kpis.push({ id: SC.uid(), kind: 'agg', label: 'Results', column: results, agg: 'sum', format: 'int', color: '#4adece', visible: true, showDelta: true });
+        if (spend && impressions) kpis.push({ id: SC.uid(), kind: 'ratio', label: 'CPM', numerator: spend, denominator: impressions, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1000, suffix: '', format: 'currency', color: '#f06b6b', visible: true, showDelta: true });
+        if (engagements && reach) kpis.push({ id: SC.uid(), kind: 'ratio', label: 'Engagement Rate', numerator: engagements, denominator: reach, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 100, suffix: '%', format: 'float', color: '#f06bb5', visible: true, showDelta: true });
+        if (spend && engagements) kpis.push({ id: SC.uid(), kind: 'ratio', label: 'Cost / Engagement', numerator: spend, denominator: engagements, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: '', format: 'currency', color: '#5aa3f0', visible: true, showDelta: true });
+
+        const charts = [];
+        if (campaignName && spend) {
+          charts.push({ id: SC.uid(), type: 'doughnut', title: 'Spend share by brand', note: 'Grouped by campaign prefix', dimension: campaignName, dimensionMode: 'prefix', metric: spend, agg: 'sum', visible: true, comparison: 'off', topN: 6 });
+        }
+        if (campaignName && impressions) {
+          charts.push({ id: SC.uid(), type: 'horizontalBar', title: 'Impressions by campaign', note: 'Top campaigns', dimension: campaignName, dimensionMode: 'full', metric: impressions, agg: 'sum', visible: true, comparison: 'overlay', topN: 8 });
+        }
+        if (campaignName && (costPerResult || (spend && results))) {
+          charts.push({ id: SC.uid(), type: 'horizontalBar', title: 'Cost per result by campaign', note: 'Lower is better', dimension: campaignName, dimensionMode: 'full', metric: costPerResult || spend, agg: 'avg', visible: true, comparison: 'off', topN: 8 });
+        }
+        if (delivery && spend) {
+          charts.push({ id: SC.uid(), type: 'bar', title: 'Spend by delivery status', note: '', dimension: delivery, dimensionMode: 'full', metric: spend, agg: 'sum', visible: true, comparison: 'overlay', topN: 6 });
+        }
+
+        return {
+          title: SC.titleFromFileName(fileName),
+          subtitle: `Meta Ads · ${analysis.rows.length} campaigns · ${analysis.headers.length} fields`,
+          accent: '#e2b65a',
+          updated: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          template: 'Meta Ads',
+          kpis, charts, filters: [],
+        };
+      }
+    }
+  ],
+
+  matchTemplate(analysis) {
+    for (const t of SC.templates) {
+      try { if (t.detect(analysis.headers)) return t; } catch (e) {}
+    }
+    return null;
   },
 
   distinctValues(rows, column, mode) {
@@ -1973,7 +2055,15 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
           </div>
         </div>
         <div className="dash-header-right">
-          <span className="updated-chip">Updated: {config.updated}</span>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            {config.template && (
+              <span className="chip accent" title="Curated layout applied automatically from your CSV headers">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
+                Template: {config.template}
+              </span>
+            )}
+            <span className="updated-chip">Updated: {config.updated}</span>
+          </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             <button className="btn sm ghost" onClick={onReset} title="Reset everything">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
@@ -2312,13 +2402,22 @@ function FilterBar({ filters, setFilters, columns, rows, totalCount, shownCount 
 }
 
 function FilterPill({ f, onClick, onRemove }) {
-  const valuesLabel = f.values.length === 0 ? '(none)'
-    : f.values.length === 1 ? f.values[0]
-    : f.values.length === 2 ? f.values.join(', ')
-    : `${f.values[0]} +${f.values.length - 1}`;
+  let valuesLabel;
+  if (f.mode === 'date-range') {
+    if (f.start && f.end) valuesLabel = `${f.start} → ${f.end}`;
+    else if (f.start) valuesLabel = `from ${f.start}`;
+    else if (f.end) valuesLabel = `until ${f.end}`;
+    else valuesLabel = '(any)';
+  } else {
+    valuesLabel = !f.values || f.values.length === 0 ? '(none)'
+      : f.values.length === 1 ? f.values[0]
+      : f.values.length === 2 ? f.values.join(', ')
+      : `${f.values[0]} +${f.values.length - 1}`;
+  }
+  const modeLabel = f.mode === 'prefix' ? ' [prefix]' : f.mode === 'date-range' ? ' [range]' : '';
   return (
     <span className="filter-pill" onClick={onClick} title="Click to edit">
-      <span className="filter-pill-col">{SC.shortenLabel(f.column)}{f.mode === 'prefix' ? ' [prefix]' : ''}:</span>
+      <span className="filter-pill-col">{SC.shortenLabel(f.column)}{modeLabel}:</span>
       <span className="filter-pill-val">{valuesLabel}</span>
       <span className="close" onClick={(e) => { e.stopPropagation(); onRemove(); }} title="Remove">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -2329,29 +2428,75 @@ function FilterPill({ f, onClick, onRemove }) {
 
 function FilterEditor({ filter, allColumns, filterableColumns, rows, onSave, onCancel }) {
   const initial = filter || { column: filterableColumns[0].key, mode: 'full', values: [] };
+  const initialCol = allColumns.find(c => c.key === initial.column);
+  const defaultMode = filter ? (filter.mode || 'full') : (initialCol && initialCol.type === 'date' ? 'date-range' : 'full');
+
   const [column, setColumn] = React.useState(initial.column);
-  const [mode, setMode] = React.useState(initial.mode || 'full');
+  const [mode, setMode] = React.useState(defaultMode);
   const [values, setValues] = React.useState(initial.values || []);
+  const [start, setStart] = React.useState(initial.start || '');
+  const [end, setEnd] = React.useState(initial.end || '');
 
   const col = allColumns.find(c => c.key === column);
+  const isDateCol = col && col.type === 'date';
   const canPrefix = col && col.topValues && col.topValues.some(([v]) => typeof v === 'string' && v.includes('_'));
 
-  const distinctVals = React.useMemo(() => SC.distinctValues(rows, column, mode), [rows, column, mode]);
+  // Compute date range bounds from the data (used as placeholders)
+  const dateBounds = React.useMemo(() => {
+    if (!isDateCol) return null;
+    let min = null, max = null;
+    for (const r of rows) {
+      const v = r[column];
+      if (!v) continue;
+      const d = new Date(v);
+      if (isNaN(d)) continue;
+      if (!min || d < min) min = d;
+      if (!max || d > max) max = d;
+    }
+    const fmt = (d) => d ? d.toISOString().slice(0, 10) : '';
+    return { min: fmt(min), max: fmt(max) };
+  }, [rows, column, isDateCol]);
+
+  const distinctVals = React.useMemo(() => {
+    if (mode === 'date-range') return [];
+    return SC.distinctValues(rows, column, mode);
+  }, [rows, column, mode]);
 
   const toggle = (v) => {
     setValues(values.includes(v) ? values.filter(x => x !== v) : [...values, v]);
   };
 
+  const switchColumn = (newCol) => {
+    setColumn(newCol);
+    setValues([]);
+    setStart(''); setEnd('');
+    const c = allColumns.find(x => x.key === newCol);
+    setMode(c && c.type === 'date' ? 'date-range' : 'full');
+  };
+
+  const canApply = mode === 'date-range' ? (start || end) : values.length > 0;
+  const payload = mode === 'date-range'
+    ? { ...(filter || {}), column, mode, start, end, values: [] }
+    : { ...(filter || {}), column, mode, values, start: '', end: '' };
+
   return (
     <div className="filter-editor">
-      <div style={{ display: 'grid', gridTemplateColumns: canPrefix ? '2fr 1fr' : '1fr', gap: 10, marginBottom: 8 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: (canPrefix || isDateCol) ? '2fr 1fr' : '1fr', gap: 10, marginBottom: 8 }}>
         <div>
           <label className="label">Column</label>
-          <select className="select" value={column} onChange={(e) => { setColumn(e.target.value); setValues([]); setMode('full'); }}>
-            {filterableColumns.map(c => <option key={c.key} value={c.key}>{c.key} ({c.uniqueCount} values)</option>)}
+          <select className="select" value={column} onChange={(e) => switchColumn(e.target.value)}>
+            {filterableColumns.map(c => <option key={c.key} value={c.key}>{c.key}{c.type === 'date' ? ' (date)' : ` (${c.uniqueCount} values)`}</option>)}
           </select>
         </div>
-        {canPrefix && (
+        {isDateCol ? (
+          <div>
+            <label className="label">Match</label>
+            <select className="select" value={mode} onChange={(e) => { setMode(e.target.value); setValues([]); }}>
+              <option value="date-range">Date range</option>
+              <option value="full">Exact values</option>
+            </select>
+          </div>
+        ) : canPrefix && (
           <div>
             <label className="label">Match</label>
             <select className="select" value={mode} onChange={(e) => { setMode(e.target.value); setValues([]); }}>
@@ -2361,24 +2506,51 @@ function FilterEditor({ filter, allColumns, filterableColumns, rows, onSave, onC
           </div>
         )}
       </div>
-      <label className="label">Keep rows where value is one of</label>
-      <div className="filter-values-grid">
-        {distinctVals.length === 0 && <div style={{ color: 'var(--text-3)', fontSize: 12.5 }}>No values</div>}
-        {distinctVals.map(v => (
-          <label key={v} className="filter-checkbox">
-            <input type="checkbox" checked={values.includes(v)} onChange={() => toggle(v)} />
-            <span title={v}>{v}</span>
-          </label>
-        ))}
-      </div>
+
+      {mode === 'date-range' ? (
+        <>
+          <label className="label">Keep rows where date is between</label>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 10, alignItems: 'end' }}>
+            <input className="input" type="date" value={start} onChange={(e) => setStart(e.target.value)} placeholder={dateBounds ? dateBounds.min : ''} />
+            <span style={{ color: 'var(--text-3)', padding: '0 4px', fontSize: 13 }}>and</span>
+            <input className="input" type="date" value={end} onChange={(e) => setEnd(e.target.value)} placeholder={dateBounds ? dateBounds.max : ''} />
+          </div>
+          {dateBounds && (dateBounds.min || dateBounds.max) && (
+            <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--text-3)' }}>
+              Data spans {dateBounds.min} → {dateBounds.max}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <label className="label">Keep rows where value is one of</label>
+          <div className="filter-values-grid">
+            {distinctVals.length === 0 && <div style={{ color: 'var(--text-3)', fontSize: 12.5 }}>No values</div>}
+            {distinctVals.map(v => (
+              <label key={v} className="filter-checkbox">
+                <input type="checkbox" checked={values.includes(v)} onChange={() => toggle(v)} />
+                <span title={v}>{v}</span>
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
         <div style={{ display: 'flex', gap: 6 }}>
-          <button className="btn sm ghost" onClick={() => setValues(distinctVals)}>Select all</button>
-          <button className="btn sm ghost" onClick={() => setValues([])}>Clear</button>
+          {mode !== 'date-range' && (
+            <>
+              <button className="btn sm ghost" onClick={() => setValues(distinctVals)}>Select all</button>
+              <button className="btn sm ghost" onClick={() => setValues([])}>Clear</button>
+            </>
+          )}
+          {mode === 'date-range' && dateBounds && (
+            <button className="btn sm ghost" onClick={() => { setStart(dateBounds.min); setEnd(dateBounds.max); }}>Span full range</button>
+          )}
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button className="btn sm ghost" onClick={onCancel}>Cancel</button>
-          <button className="btn sm primary" onClick={() => onSave({ ...(filter || {}), column, mode, values })} disabled={values.length === 0}>
+          <button className="btn sm primary" onClick={() => onSave(payload)} disabled={!canApply}>
             Apply filter
           </button>
         </div>
@@ -2510,7 +2682,8 @@ function App() {
 
   const handleInitialLoad = ({ text, fileName }) => {
     const ds = buildDataset(text, fileName);
-    const config = SC.autoConfig(ds.analysis, fileName);
+    const tmpl = SC.matchTemplate(ds.analysis);
+    const config = tmpl ? tmpl.build(ds.analysis, fileName) : SC.autoConfig(ds.analysis, fileName);
     config.title = SC.titleFromFileName(fileName);
     setDatasets([ds]);
     setConfig(config);
@@ -2525,7 +2698,8 @@ function App() {
   const handleLoadSamples = (withComparison) => {
     const apr = buildDataset(SAMPLE_CSV_APR, 'Kenzai April 2026.csv');
     apr.label = 'April 2026';
-    const config = SC.autoConfig(apr.analysis, 'Kenzai Performance.csv');
+    const tmpl = SC.matchTemplate(apr.analysis);
+    const config = tmpl ? tmpl.build(apr.analysis, 'Kenzai Performance.csv') : SC.autoConfig(apr.analysis, 'Kenzai Performance.csv');
     config.title = 'Kenzai — Monthly Performance';
     config.subtitle = 'Meta Ads · Organic + Paid · Month-over-Month';
     if (withComparison) {
