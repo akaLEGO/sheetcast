@@ -10,17 +10,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0a0d12;
-    --bg-1: #10141c;
-    --bg-2: #161b25;
-    --bg-3: #1d2330;
-    --line: #232a39;
-    --line-2: #2c3447;
-    --text: #e7eaf0;
-    --text-2: #aab1c2;
-    --text-3: #6b7384;
+    --bg: #0b0d11;
+    --bg-1: #11141a;
+    --bg-2: #161a21;
+    --bg-3: #1c2129;
+    --line: rgba(255,255,255,0.06);
+    --line-2: rgba(255,255,255,0.12);
+    --text: #ecedef;
+    --text-2: #9ea4b0;
+    --text-3: #5f6573;
     --accent: #e2b65a;
-    --accent-soft: rgba(226,182,90,0.14);
+    --accent-soft: rgba(226,182,90,0.10);
     --blue: #5aa3f0;
     --orange: #f0934d;
     --green: #4ade80;
@@ -28,9 +28,13 @@
     --purple: #b07ef0;
     --pink: #f06bb5;
     --teal: #4adece;
-    --shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 12px 30px -20px rgba(0,0,0,0.6);
-    --radius: 14px;
-    --radius-sm: 10px;
+    --shadow: none;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --meta: #1877f2;
+    --google: #4285f4;
+    --linkedin: #0a66c2;
+    --tiktok: #ff0050;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -43,34 +47,37 @@
 
   /* Buttons */
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    height: 38px; padding: 0 14px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 34px; padding: 0 12px; border-radius: 8px;
     background: var(--bg-2); color: var(--text); border: 1px solid var(--line);
-    cursor: pointer; font-weight: 500; font-size: 14px; transition: all .15s ease;
+    cursor: pointer; font-weight: 500; font-size: 13px; transition: all .12s ease;
     white-space: nowrap;
   }
   .btn:hover { background: var(--bg-3); border-color: var(--line-2); }
-  .btn.primary { background: var(--accent); color: #1a1408; border-color: transparent; font-weight: 600; }
-  .btn.primary:hover { background: #ecc474; }
+  .btn.primary { background: var(--text); color: #0b0d11; border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { background: #fff; }
+  .btn.accent { background: var(--accent); color: #1a1408; border-color: transparent; font-weight: 600; }
+  .btn.accent:hover { background: #ecc474; }
   .btn.ghost { background: transparent; }
-  .btn.icon { width: 38px; padding: 0; }
-  .btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.icon { width: 34px; padding: 0; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
   /* Card */
   .card {
-    background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    background: var(--bg-1);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
   }
   .section-label {
-    display: flex; align-items: center; gap: 10px;
-    font-size: 18px; font-weight: 700; letter-spacing: -0.01em;
-    margin: 28px 0 14px 0;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-3);
+    margin: 32px 0 12px 0;
   }
   .section-label::before {
-    content: ''; width: 3px; height: 16px; background: var(--accent); border-radius: 2px;
+    content: ''; width: 14px; height: 1px; background: var(--line-2); display: inline-block;
   }
 
   /* Inputs */
@@ -105,31 +112,31 @@
     border-bottom: 1px solid var(--line);
   }
   .topbar-inner { max-width: 1480px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; letter-spacing: -0.01em; }
-  .brand .dot { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), #f0934d); display: grid; place-items: center; color: #1a1408; font-weight: 800; font-size: 12px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; letter-spacing: -0.015em; }
+  .brand .dot { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; color: #1a1408; font-weight: 800; font-size: 11px; }
 
   /* Content */
   .container { max-width: 1480px; margin: 0 auto; padding: 24px 20px 80px; width: 100%; }
 
   /* Dashboard header */
-  .dash-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+  .dash-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 18px; margin-bottom: 18px; }
   .dash-header > .dash-header-left { flex: 1; min-width: 0; }
   .dash-header > .dash-header-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .dash-title { font-size: clamp(22px, 3.6vw, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
   .dash-subtitle { color: var(--text-2); font-size: 14px; margin-top: 6px; }
-  .updated-chip { display: inline-flex; padding: 8px 14px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; color: var(--text-2); white-space: nowrap; }
+  .updated-chip { display: inline-flex; padding: 6px 11px; background: transparent; border: 1px solid var(--line); border-radius: 7px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
   @media (max-width: 640px) {
     .dash-header { flex-direction: column; gap: 14px; }
     .dash-header > .dash-header-right { align-items: flex-start; width: 100%; }
   }
 
   /* KPI grid */
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-  .kpi { padding: 16px 18px; min-height: 130px; display: flex; flex-direction: column; justify-content: space-between; }
-  .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--text-3); letter-spacing: 0.08em; text-transform: uppercase; }
-  .kpi-value { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-size: clamp(26px, 3.2vw, 34px); font-weight: 600; line-height: 1; letter-spacing: -0.02em; margin: 12px 0 8px; word-break: break-word; }
-  .kpi-foot { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .kpi-prior { color: var(--text-3); font-size: 11.5px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .kpi { padding: 16px 18px; min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; }
+  .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: 0.10em; text-transform: uppercase; }
+  .kpi-value { font-family: 'Manrope', system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: clamp(24px, 2.8vw, 30px); font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; margin: 14px 0 8px; word-break: break-word; color: var(--text); }
+  .kpi-foot { font-size: 11.5px; color: var(--text-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .kpi-prior { color: var(--text-3); font-size: 11px; }
   /* delta chip */
   .delta { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
   .delta.up { background: rgba(74,222,128,0.14); color: #4ade80; }
@@ -138,15 +145,42 @@
   .delta svg { width: 10px; height: 10px; }
 
   /* Dataset pills bar */
-  .dataset-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-  .dataset-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); font-size: 12.5px; cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .dataset-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .dataset-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); font-size: 12px; cursor: pointer; transition: all .12s; white-space: nowrap; }
   .dataset-pill:hover { border-color: var(--line-2); }
-  .dataset-pill.primary { background: var(--accent-soft); border-color: rgba(226,182,90,0.5); color: var(--accent); }
-  .dataset-pill.compare { background: rgba(176,126,240,0.12); border-color: rgba(176,126,240,0.45); color: #b07ef0; }
-  .dataset-pill .badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.08); text-transform: uppercase; letter-spacing: 0.06em; }
+  .dataset-pill.primary { background: var(--accent-soft); border-color: rgba(226,182,90,0.4); color: var(--accent); }
+  .dataset-pill.compare { background: rgba(176,126,240,0.10); border-color: rgba(176,126,240,0.35); color: #b07ef0; }
+  .dataset-pill .badge { font-size: 9.5px; font-weight: 700; padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); text-transform: uppercase; letter-spacing: 0.06em; }
+  .dataset-pill .platform-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
   .dataset-pill .close { display: inline-flex; padding: 2px; border-radius: 4px; opacity: 0.5; cursor: pointer; }
   .dataset-pill .close:hover { opacity: 1; background: rgba(255,255,255,0.08); }
-  .dataset-bar .vs { font-size: 11px; color: var(--text-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+  .dataset-bar .vs { font-size: 10.5px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
+
+  /* Platform colors */
+  .platform-meta .platform-dot, .platform-meta { color: var(--meta); }
+  .platform-google .platform-dot, .platform-google { color: var(--google); }
+  .platform-linkedin .platform-dot, .platform-linkedin { color: var(--linkedin); }
+  .platform-tiktok .platform-dot, .platform-tiktok { color: var(--tiktok); }
+  .platform-dot.platform-meta { background: var(--meta); }
+  .platform-dot.platform-google { background: var(--google); }
+  .platform-dot.platform-linkedin { background: var(--linkedin); }
+  .platform-dot.platform-tiktok { background: var(--tiktok); }
+  .platform-dot.platform-other { background: var(--text-3); }
+
+  /* Channel Mix */
+  .channel-mix { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 8px; }
+  .channel-card { padding: 14px 16px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .channel-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+    background: currentColor;
+  }
+  .channel-card .channel-name { font-size: 12px; font-weight: 700; letter-spacing: -0.005em; display: flex; align-items: center; gap: 6px; }
+  .channel-card .channel-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .channel-card .channel-metrics { display: flex; gap: 14px; margin-top: 10px; }
+  .channel-card .cm-cell .lbl { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .channel-card .cm-cell .val { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.015em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .channel-share-bar { height: 4px; background: var(--bg-3); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+  .channel-share-bar > div { height: 100%; background: currentColor; transition: width .3s; }
 
   /* Chart grid */
   .chart-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
@@ -757,16 +791,76 @@ const SC = {
     }));
   },
 
+  // ---------- Platform canonical field helpers ----------
+  platformColor(platform) {
+    return ({ meta: '#1877f2', google: '#4285f4', linkedin: '#0a66c2', tiktok: '#ff0050' })[platform] || '#9ea4b0';
+  },
+
+  platformLabel(platform) {
+    return ({ meta: 'Meta', google: 'Google', linkedin: 'LinkedIn', tiktok: 'TikTok' })[platform] || 'Other';
+  },
+
+  // Universal KPI/chart builder driven by a canonical field map
+  _buildFromCanonical(analysis, fileName, canon, opts) {
+    const { campaign, spend, impressions, reach, clicks, engagements, conversions, results } = canon;
+    const kpis = [];
+    const push = (k) => kpis.push(k);
+    push({ id: SC.uid(), kind: 'count', label: opts.countLabel || 'Rows', column: '__count__', agg: 'count', format: 'int', color: '#e2b65a', visible: true, showDelta: true });
+    if (spend)       push({ id: SC.uid(), kind: 'agg', label: 'Spend', column: spend, agg: 'sum', format: 'currency', color: '#f0934d', visible: true, showDelta: true });
+    if (impressions) push({ id: SC.uid(), kind: 'agg', label: 'Impressions', column: impressions, agg: 'sum', format: 'int', color: '#5aa3f0', visible: true, showDelta: true });
+    if (reach)       push({ id: SC.uid(), kind: 'agg', label: 'Reach', column: reach, agg: 'sum', format: 'int', color: '#4ade80', visible: true, showDelta: true });
+    if (clicks)      push({ id: SC.uid(), kind: 'agg', label: 'Clicks', column: clicks, agg: 'sum', format: 'int', color: '#4adece', visible: true, showDelta: true });
+    if (engagements) push({ id: SC.uid(), kind: 'agg', label: 'Engagements', column: engagements, agg: 'sum', format: 'int', color: '#b07ef0', visible: true, showDelta: true });
+    if (conversions) push({ id: SC.uid(), kind: 'agg', label: 'Conversions', column: conversions, agg: 'sum', format: 'int', color: '#f06bb5', visible: true, showDelta: true });
+    if (results && !conversions) push({ id: SC.uid(), kind: 'agg', label: 'Results', column: results, agg: 'sum', format: 'int', color: '#4adece', visible: true, showDelta: true });
+    if (spend && impressions) push({ id: SC.uid(), kind: 'ratio', label: 'CPM', numerator: spend, denominator: impressions, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1000, suffix: '', format: 'currency', color: '#f06b6b', visible: true, showDelta: true });
+    if (spend && clicks) push({ id: SC.uid(), kind: 'ratio', label: 'CPC', numerator: spend, denominator: clicks, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: '', format: 'currency', color: '#4adece', visible: true, showDelta: true });
+    if (clicks && impressions) push({ id: SC.uid(), kind: 'ratio', label: 'CTR', numerator: clicks, denominator: impressions, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 100, suffix: '%', format: 'float', color: '#f06bb5', visible: true, showDelta: true });
+    if (engagements && reach) push({ id: SC.uid(), kind: 'ratio', label: 'Engagement Rate', numerator: engagements, denominator: reach, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 100, suffix: '%', format: 'float', color: '#e2b65a', visible: true, showDelta: true });
+    if (spend && conversions) push({ id: SC.uid(), kind: 'ratio', label: 'Cost / Conv', numerator: spend, denominator: conversions, numeratorAgg: 'sum', denominatorAgg: 'sum', multiplier: 1, suffix: '', format: 'currency', color: '#b07ef0', visible: true, showDelta: true });
+
+    const charts = [];
+    if (campaign && spend) charts.push({ id: SC.uid(), type: 'doughnut', title: 'Spend share by group', note: 'Grouped by campaign prefix', dimension: campaign, dimensionMode: 'prefix', metric: spend, agg: 'sum', visible: true, comparison: 'off', topN: 6 });
+    const topMetric = impressions || clicks || conversions || spend;
+    if (campaign && topMetric) charts.push({ id: SC.uid(), type: 'horizontalBar', title: `${SC.shortenLabel(topMetric)} by campaign`, note: 'Top campaigns', dimension: campaign, dimensionMode: 'full', metric: topMetric, agg: 'sum', visible: true, comparison: 'overlay', topN: 8 });
+    if (campaign && conversions) charts.push({ id: SC.uid(), type: 'horizontalBar', title: 'Conversions by campaign', note: 'Top campaigns', dimension: campaign, dimensionMode: 'full', metric: conversions, agg: 'sum', visible: true, comparison: 'overlay', topN: 8 });
+    if (campaign && (spend && clicks)) charts.push({ id: SC.uid(), type: 'horizontalBar', title: 'CPC by campaign', note: 'Lower is better', dimension: campaign, dimensionMode: 'full', metric: spend, agg: 'avg', visible: true, comparison: 'off', topN: 8 });
+
+    return {
+      title: SC.titleFromFileName(fileName),
+      subtitle: `${opts.platformName} · ${analysis.rows.length} rows · ${analysis.headers.length} fields`,
+      accent: '#e2b65a',
+      updated: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      template: opts.platformName,
+      platform: opts.platform,
+      kpis, charts, filters: [],
+    };
+  },
+
   // ---------- Templates ----------
   templates: [
     {
       id: 'meta-ads',
       name: 'Meta Ads',
+      platform: 'meta',
       detect(headers) {
         const has = (re) => headers.some(h => re.test(h));
         const required = has(/campaign name/i) && has(/impressions/i);
         const supporting = has(/amount.*spent/i) || has(/reach/i) || has(/post.*engagement/i) || has(/reporting starts/i);
         return required && supporting;
+      },
+      canonical(headers) {
+        const find = (re) => headers.find(h => re.test(h));
+        return {
+          campaign: find(/^campaign name$/i),
+          spend: find(/amount.*spent/i),
+          impressions: find(/^impressions$/i),
+          reach: find(/^reach$/i),
+          clicks: null,
+          engagements: find(/post.*engagement/i),
+          conversions: null,
+          results: find(/^results$/i),
+        };
       },
       build(analysis, fileName) {
         const find = (re) => {
@@ -817,8 +911,94 @@ const SC = {
           accent: '#e2b65a',
           updated: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
           template: 'Meta Ads',
+          platform: 'meta',
           kpis, charts, filters: [],
         };
+      }
+    },
+    {
+      id: 'google-ads',
+      name: 'Google Ads',
+      platform: 'google',
+      detect(headers) {
+        const has = (re) => headers.some(h => re.test(h));
+        const hasCampaign = has(/^campaign$/i) || has(/^campaign name$/i);
+        const hasGoogleSig = has(/^cost$/i) || has(/^impr\.$/i) || has(/avg\.?\s*cpc/i) || has(/^ctr$/i);
+        // Make sure it's not actually Meta (Meta has "Amount spent", "Post engagements", "Reach")
+        const notMeta = !has(/amount.*spent/i) && !has(/post.*engagement/i);
+        return hasCampaign && hasGoogleSig && notMeta;
+      },
+      canonical(headers) {
+        const find = (re) => headers.find(h => re.test(h));
+        return {
+          campaign: find(/^campaign$/i) || find(/^campaign name$/i),
+          spend: find(/^cost$/i) || find(/^spend$/i),
+          impressions: find(/^impressions?$/i) || find(/^impr\.$/i),
+          reach: null,
+          clicks: find(/^clicks$/i),
+          engagements: null,
+          conversions: find(/^conversions?$/i),
+          results: null,
+        };
+      },
+      build(analysis, fileName) {
+        const c = this.canonical(analysis.headers);
+        return SC._buildFromCanonical(analysis, fileName, c, { platform: 'google', platformName: 'Google Ads', countLabel: 'Campaigns' });
+      }
+    },
+    {
+      id: 'linkedin-ads',
+      name: 'LinkedIn Ads',
+      platform: 'linkedin',
+      detect(headers) {
+        const has = (re) => headers.some(h => re.test(h));
+        const hasCampaign = has(/campaign.*name/i) || has(/^campaign$/i);
+        const hasLinkedinSig = has(/total.*spent/i) || has(/click[- ]?through rate/i) || (has(/^conversions$/i) && has(/^impressions$/i));
+        return hasCampaign && hasLinkedinSig;
+      },
+      canonical(headers) {
+        const find = (re) => headers.find(h => re.test(h));
+        return {
+          campaign: find(/campaign.*name/i) || find(/^campaign$/i),
+          spend: find(/total.*spent/i) || find(/total.*cost/i),
+          impressions: find(/^impressions$/i),
+          reach: null,
+          clicks: find(/^clicks$/i),
+          engagements: null,
+          conversions: find(/^conversions$/i),
+          results: null,
+        };
+      },
+      build(analysis, fileName) {
+        const c = this.canonical(analysis.headers);
+        return SC._buildFromCanonical(analysis, fileName, c, { platform: 'linkedin', platformName: 'LinkedIn Ads', countLabel: 'Campaigns' });
+      }
+    },
+    {
+      id: 'tiktok-ads',
+      name: 'TikTok Ads',
+      platform: 'tiktok',
+      detect(headers) {
+        const has = (re) => headers.some(h => re.test(h));
+        const hasCampaign = has(/campaign.*name/i) || has(/^campaign$/i);
+        return hasCampaign && has(/total cost/i) && has(/^impressions$/i);
+      },
+      canonical(headers) {
+        const find = (re) => headers.find(h => re.test(h));
+        return {
+          campaign: find(/campaign.*name/i) || find(/^campaign$/i),
+          spend: find(/total cost/i) || find(/^cost$/i),
+          impressions: find(/^impressions$/i),
+          reach: find(/^reach$/i),
+          clicks: find(/^clicks$/i),
+          engagements: null,
+          conversions: find(/^conversions?$/i),
+          results: null,
+        };
+      },
+      build(analysis, fileName) {
+        const c = this.canonical(analysis.headers);
+        return SC._buildFromCanonical(analysis, fileName, c, { platform: 'tiktok', platformName: 'TikTok Ads', countLabel: 'Campaigns' });
       }
     }
   ],
@@ -1492,7 +1672,7 @@ Object.assign(window, { ChartCanvas, DoughnutChart, BarChart, HBarChart, LineCha
 
 <!-- ============== upload.jsx ============== -->
 <script type="text/babel" data-presets="react">
-function UploadScreen({ onLoad, onLoadSample }) {
+function UploadScreen({ onLoad, onLoadSample, onLoadMultiPlatform }) {
   const [drag, setDrag] = React.useState(false);
   const [error, setError] = React.useState('');
   const fileInputRef = React.useRef(null);
@@ -1555,14 +1735,33 @@ function UploadScreen({ onLoad, onLoadSample }) {
 
       {error && <div style={{ marginTop: 14, color: 'var(--red)', fontSize: 13 }}>{error}</div>}
 
-      <button className="sample-link" onClick={onLoadSample}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-        Try with sample data (Meta Ads campaigns)
-      </button>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center', marginTop: 14 }}>
+        <button className="sample-link" onClick={onLoadSample}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+          Try Meta Ads sample (April vs March)
+        </button>
+        {onLoadMultiPlatform && (
+          <button className="sample-link" onClick={onLoadMultiPlatform}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            Try multi-channel (Meta + Google together)
+          </button>
+        )}
+      </div>
 
-      <div style={{ marginTop: 56, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, textAlign: 'left' }}>
+      <div style={{ marginTop: 28, display: 'flex', justifyContent: 'center', gap: 18, alignItems: 'center', flexWrap: 'wrap', fontSize: 11.5, color: 'var(--text-3)' }}>
+        <span style={{ letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>Works with</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="platform-dot platform-meta" />Meta Ads</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="platform-dot platform-google" />Google Ads</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="platform-dot platform-linkedin" />LinkedIn</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="platform-dot platform-tiktok" />TikTok</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="platform-dot" style={{ background: 'var(--text-3)' }} />any CSV</span>
+      </div>
+
+      <div style={{ marginTop: 36, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, textAlign: 'left' }}>
         {[
           ['Auto-detect', 'We read your headers and pick what matters.'],
           ['Customize', 'Choose KPIs, swap charts, edit titles inline.'],
@@ -2193,6 +2392,13 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
     comparisonRows: filteredComparison ? filteredComparison.rows : null
   }), [filteredPrimary.rows, primary.analysis.columns, filteredComparison]);
 
+  const platforms = React.useMemo(() => {
+    const set = new Set();
+    for (const d of datasets) if (d.platform && d.platform !== 'other') set.add(d.platform);
+    return [...set];
+  }, [datasets]);
+  const showChannelMix = platforms.length >= 2;
+
   const handlePrint = () => {
     document.body.classList.add('preparing-print');
     setTimeout(() => {
@@ -2271,6 +2477,13 @@ function Dashboard({ datasets, config, setConfig, onOpenSettings, onReset, onAdd
         totalCount={primary.rows.length}
         shownCount={filteredPrimary.rows.length}
       />
+
+      {showChannelMix && (
+        <>
+          <div className="section-label">Channel Mix</div>
+          <ChannelMix datasets={datasets} filters={filters} />
+        </>
+      )}
 
       <div className="kpi-grid">
         {config.kpis.filter(k => k.visible).length === 0 && (
@@ -2365,6 +2578,9 @@ function DatasetPill({ ds, role, onRemove, onRename }) {
 
   return (
     <div className={`dataset-pill ${role}`}>
+      {ds.platform && ds.platform !== 'other' && (
+        <span className={`platform-dot platform-${ds.platform}`} title={ds.platformName} />
+      )}
       <span className="badge">{role === 'primary' ? 'Current' : role === 'compare' ? 'Prior' : 'Extra'}</span>
       {editing ? (
         <input
@@ -2401,9 +2617,10 @@ function KpiCard({ kpi, primary, comparison }) {
   }
 
   return (
-    <div className="card kpi">
+    <div className="card kpi" style={{ position: 'relative', overflow: 'hidden' }}>
+      <span style={{ position: 'absolute', top: 0, left: 0, width: 22, height: 2, background: kpi.color || 'var(--accent)', borderRadius: '0 0 2px 2px' }} />
       <div className="kpi-label">{kpi.label}</div>
-      <div className="kpi-value" style={{ color: kpi.color }}>
+      <div className="kpi-value">
         {SC.formatNumber(currentValue, kpi.format, kpi.suffix)}
       </div>
       <div className="kpi-foot">
@@ -2758,6 +2975,63 @@ function InsightCards({ insights }) {
   );
 }
 
+// --- Channel Mix (cross-platform aggregate) ---
+function ChannelMix({ datasets, filters }) {
+  const groups = React.useMemo(() => {
+    const byPlatform = new Map();
+    for (const d of datasets) {
+      const p = d.platform || 'other';
+      if (!byPlatform.has(p)) byPlatform.set(p, []);
+      byPlatform.get(p).push(d);
+    }
+    return [...byPlatform.entries()].map(([platform, list]) => {
+      const c = list[0].canonical || {};
+      const spendCol = c.spend, impressionsCol = c.impressions, clicksCol = c.clicks, conversionsCol = c.conversions;
+      let spend = 0, impressions = 0, clicks = 0, conversions = 0;
+      for (const d of list) {
+        const rows = SC.applyFilters(d.rows, filters);
+        if (spendCol) spend += SC._aggColumn(rows, spendCol, 'sum');
+        if (impressionsCol) impressions += SC._aggColumn(rows, impressionsCol, 'sum');
+        if (clicksCol) clicks += SC._aggColumn(rows, clicksCol, 'sum');
+        if (conversionsCol) conversions += SC._aggColumn(rows, conversionsCol, 'sum');
+      }
+      return {
+        platform,
+        name: SC.platformLabel(platform),
+        color: SC.platformColor(platform),
+        rowCount: list.reduce((s, d) => s + SC.applyFilters(d.rows, filters).length, 0),
+        fileCount: list.length,
+        spend, impressions, clicks, conversions,
+      };
+    });
+  }, [datasets, filters]);
+
+  const totalSpend = groups.reduce((s, g) => s + g.spend, 0);
+
+  return (
+    <div className="channel-mix">
+      {groups.map(g => (
+        <div key={g.platform} className={`channel-card platform-${g.platform}`} style={{ color: g.color }}>
+          <div className="channel-name">
+            <span className={`platform-dot platform-${g.platform}`} />
+            <span style={{ color: 'var(--text)' }}>{g.name}</span>
+          </div>
+          <div className="channel-meta">{g.rowCount} rows · {g.fileCount} file{g.fileCount > 1 ? 's' : ''}</div>
+          <div className="channel-metrics">
+            {g.spend > 0 && <div className="cm-cell"><div className="lbl">Spend</div><div className="val">{SC.formatNumber(g.spend, 'currency')}</div></div>}
+            {g.impressions > 0 && <div className="cm-cell"><div className="lbl">Impr.</div><div className="val">{SC.formatNumber(g.impressions, 'int')}</div></div>}
+            {g.clicks > 0 && <div className="cm-cell"><div className="lbl">Clicks</div><div className="val">{SC.formatNumber(g.clicks, 'int')}</div></div>}
+            {g.conversions > 0 && <div className="cm-cell"><div className="lbl">Conv.</div><div className="val">{SC.formatNumber(g.conversions, 'int')}</div></div>}
+          </div>
+          {totalSpend > 0 && g.spend > 0 && (
+            <div className="channel-share-bar"><div style={{ width: `${(g.spend / totalSpend) * 100}%` }} /></div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // --- AI Analyst ---
 const AI_KEY_STORAGE = 'sheetcast.apiKey';
 const AI_MODEL = 'claude-sonnet-4-6';
@@ -2950,7 +3224,7 @@ function insightIcon(kind) {
   }
 }
 
-Object.assign(window, { Dashboard, FilterBar, FilterPill, FilterEditor, InsightCards, AIAnalyst });
+Object.assign(window, { Dashboard, FilterBar, FilterPill, FilterEditor, InsightCards, AIAnalyst, ChannelMix });
 </script>
 
 <!-- ============== app.jsx ============== -->
@@ -2980,6 +3254,15 @@ const SAMPLE_CSV_MAR = `Reporting starts,Reporting ends,Campaign name,Campaign d
 2026-03-01,2026-03-31,Kenzai_MAR26_Engagement_Spring_VDO_1000,completed,10221,actions:post_engagement,0.097,1000,Lifetime,994.21,27880,24122,2026-03-31,7-day click or 1-day view,10221
 2026-03-01,2026-03-31,Kenzai_MAR26_Instagram_Spring_1000,completed,388,profile_visit_view,2.57,1000,Lifetime,998.32,38221,32014,2026-03-31,1-day click,2914
 2026-03-01,2026-03-31,Kenzai_MAR26_Engagement_Quote2_1000,completed,221,actions:post_engagement,4.51,1000,Lifetime,996.85,36014,33012,2026-03-31,7-day click or 1-day view,221`;
+
+const SAMPLE_CSV_GOOGLE = `Campaign,Impressions,Clicks,Cost,Conversions,CTR,Avg. CPC
+Kenzai_Search_Brand,142331,8742,4231.55,612,6.14,0.484
+Kenzai_Search_Generic,98421,3214,2987.22,184,3.27,0.929
+Kenzai_Display_Awareness,847221,2138,1842.10,42,0.25,0.862
+Kenzai_Display_Retarget,212043,4821,2103.40,238,2.27,0.436
+Kenzai_Shopping_Hero,73441,1899,1543.85,329,2.58,0.813
+Kenzai_YouTube_Skippable,418922,1043,892.30,18,0.25,0.856
+Kenzai_Performance_Max,283114,5712,3214.65,489,2.02,0.563`;
 
 const STORAGE_KEY = 'sheetcast.v3';
 
@@ -3030,13 +3313,17 @@ function App() {
     const parsed = SC.parseCSV(text);
     const analysis = SC.analyze(parsed);
     const label = SC.titleFromFileName(fileName).replace(' — Dashboard', '').slice(0, 28);
+    const tmpl = SC.matchTemplate(analysis);
     return {
       id: SC.uid(),
       label,
       fileName,
       headers: analysis.headers,
       rows: analysis.rows,
-      analysis
+      analysis,
+      platform: tmpl ? tmpl.platform : 'other',
+      platformName: tmpl ? tmpl.name : 'Generic CSV',
+      canonical: tmpl && tmpl.canonical ? tmpl.canonical(analysis.headers) : {},
     };
   };
 
@@ -3131,7 +3418,23 @@ function App() {
       <input ref={fileInputRef} type="file" accept=".csv,text/csv" style={{ display: 'none' }} onChange={handleFilePicked} />
 
       {view === 'upload' && (
-        <UploadScreen onLoad={handleInitialLoad} onLoadSample={() => handleLoadSamples(true)} />
+        <UploadScreen
+          onLoad={handleInitialLoad}
+          onLoadSample={() => handleLoadSamples(true)}
+          onLoadMultiPlatform={() => {
+            const apr = buildDataset(SAMPLE_CSV_APR, 'Kenzai April 2026 — Meta.csv');
+            apr.label = 'Meta Ads';
+            const google = buildDataset(SAMPLE_CSV_GOOGLE, 'Kenzai April 2026 — Google.csv');
+            google.label = 'Google Ads';
+            const tmpl = SC.matchTemplate(apr.analysis);
+            const config = tmpl ? tmpl.build(apr.analysis, 'Kenzai Multi-Channel.csv') : SC.autoConfig(apr.analysis, 'Kenzai Multi-Channel.csv');
+            config.title = 'Kenzai — All Channels';
+            config.subtitle = 'Meta Ads + Google Ads · combined view';
+            setDatasets([apr, google]);
+            setConfig(config);
+            setView('dashboard');
+          }}
+        />
       )}
 
       {view === 'dashboard' && datasets.length > 0 && config && (
